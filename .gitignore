@@ -1,0 +1,13 @@
+# Raw NIST ASD responses: ~16 MB of CSV that the shipped JSON already distils.
+# Delete the folder and re-run build/build_data.py to refetch it.
+build/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Tooling scratch
+.playwright-mcp/
+
+# macOS
+.DS_Store

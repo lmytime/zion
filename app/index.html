@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZIon</title>
+<meta name="description" content="ZIon — interactive Grotrian diagrams for the
+  45 ions commonly met in astronomical spectra, with energy levels and
+  transitions from the NIST Atomic Spectra Database.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='white'/><g stroke='black' stroke-width='2'><line x1='5' y1='26' x2='27' y2='26'/><line x1='5' y1='7' x2='27' y2='7'/><line x1='11' y1='26' x2='19' y2='7'/></g></svg>">
+</head>
+<body>
+
+<a class="skip" href="#plate">Skip to diagram</a>
+
+<header class="masthead">
+  <div class="mast-left">
+    <h1>ZIon<span class="mast-sub">: Grotrian Diagrams of astrophysical interest</span></h1>
+  </div>
+  <div class="mast-right">
+    <p class="mast-cite">
+      data from the
+      <a href="https://physics.nist.gov/asd" target="_blank" rel="noopener">NIST
+      Atomic Spectra Database</a>
+      &middot; built <span id="generated">—</span>
+      &middot; contact:
+      <a href="https://lmytime.com/" target="_blank" rel="noopener">Mingyu&nbsp;Li</a>
+    </p>
+  </div>
+</header>
+
+<main class="shell">
+
+  <!-- ------------------------------------------------------- left rail -->
+  <!-- Two independently scrolling panels: the ion list is capped in height so
+       the controls below it are always in view without scrolling past it. -->
+  <aside class="rail" aria-label="Ion selection and controls">
+
+    <section class="rail-ions" aria-label="Ions">
+      <div class="rail-search">
+        <input id="ion-search" type="search" placeholder="Search ions  ( / )"
+               autocomplete="off" spellcheck="false" aria-label="Search ions">
+      </div>
+      <nav id="ion-list" class="ion-list"></nav>
+    </section>
+
+    <section class="rail-config" aria-label="Controls">
+      <div class="config-head">
+        <h2>Controls</h2>
+        <button id="btn-reset" class="ghost-btn sm" type="button">Reset</button>
+      </div>
+      <div id="controls" class="controls"></div>
+    </section>
+
+  </aside>
+
+  <!-- ---------------------------------------------------------- centre -->
+  <section class="stage">
+
+    <div class="stage-head">
+      <div class="stage-title">
+        <h2 id="ion-title">—</h2>
+        <p id="ion-blurb" class="blurb"></p>
+      </div>
+      <div class="stage-tools">
+        <div id="mode-toggle" class="seg" hidden
+             title="Hydrogenic spectra can be drawn either way">
+          <button class="seg-btn" data-v="series" type="button">Series</button>
+          <button class="seg-btn" data-v="terms" type="button">Terms</button>
+        </div>
+        <form id="find-form" class="find" autocomplete="off" role="search">
+          <div class="find-box">
+            <input id="find-input" type="text" inputmode="decimal"
+                   placeholder="find λ or term — 4861, 3d"
+                   aria-label="Find a line by wavelength or term"
+                   role="combobox" aria-expanded="false"
+                   aria-controls="find-results" aria-autocomplete="list">
+            <ul id="find-results" class="find-results" role="listbox" hidden></ul>
+          </div>
+        </form>
+        <div class="export">
+          <button id="btn-svg" class="ghost-btn sm" type="button">SVG</button>
+          <button id="btn-png" class="ghost-btn sm" type="button">PNG</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-body">
+      <!-- Energy-window control: a miniature of the y axis with two draggable
+           end stops, so the plate itself stays a figure rather than a canvas. -->
+      <div class="yrange" id="yrange">
+        <div class="yr-cap yr-cap-top" id="yr-cap-hi">—</div>
+        <div class="yr-track" id="yr-track">
+          <div class="yr-window" id="yr-window"></div>
+          <div class="yr-handle yr-hi" id="yr-hi" tabindex="0" role="slider"
+               aria-label="Upper energy limit"></div>
+          <div class="yr-handle yr-lo" id="yr-lo" tabindex="0" role="slider"
+               aria-label="Lower energy limit"></div>
+        </div>
+        <div class="yr-cap yr-cap-bot" id="yr-cap-lo">—</div>
+        <div class="yr-unit">eV</div>
+      </div>
+
+      <div class="plate-wrap">
+        <svg id="plate" role="img"
+             aria-label="Grotrian diagram: energy levels and radiative transitions"></svg>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <ul class="legend">
+        <li id="legend-allowed">
+          <svg viewBox="0 0 34 8" class="swatch"><line x1="1" y1="4" x2="33" y2="4"/></svg>
+          Allowed <span class="legend-count"></span>
+          <em>ΔS = 0</em>
+        </li>
+        <li id="legend-intercombination">
+          <svg viewBox="0 0 34 8" class="swatch"><line x1="1" y1="4" x2="33" y2="4"
+            stroke-dasharray="7 4"/></svg>
+          Intercombination <span class="legend-count"></span>
+          <em>ΔS ≠ 0</em>
+        </li>
+        <li id="legend-forbidden">
+          <svg viewBox="0 0 34 8" class="swatch"><line x1="1" y1="4" x2="33" y2="4"
+            stroke-dasharray="9 3 1.5 3"/></svg>
+          Forbidden <span class="legend-count"></span>
+          <em>M1 / E2</em>
+        </li>
+      </ul>
+      <p class="status">
+        <span id="status-count">—</span>
+        <button id="zoom-badge" class="zoom-badge" type="button" hidden
+                title="Back to the whole plate">
+          <span class="zoom-range"></span> ✕
+        </button>
+        <span id="find-note" class="find-note"></span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------- right panel -->
+  <aside class="panel" aria-label="Details">
+    <dl id="ion-facts" class="facts"></dl>
+    <div id="readout" class="readout" aria-live="polite"></div>
+
+    <details class="notes">
+      <summary>Reading the diagram</summary>
+      <p>Energy runs up the page: wavenumber in cm⁻¹ on the left, the same thing
+         as electron volts on the right. Each short horizontal rule is a
+         <strong>term</strong> — all the fine-structure levels sharing one
+         configuration and one term symbol, averaged over their statistical
+         weights. Columns gather terms by multiplicity and orbital angular
+         momentum, highest multiplicity to the left, so He I's triplets and
+         singlets stand apart as the two nearly independent atoms they behave
+         like.</p>
+      <p>Every sloping line is a <strong>multiplet</strong>, and its style
+         carries the selection rule, exactly as in the monograph: solid between
+         terms of the same multiplicity, dashed for an intercombination line,
+         dot-dashed when the transition is forbidden as electric dipole and
+         proceeds instead by magnetic dipole or electric quadrupole. Thicker
+         lines are stronger; the weight tracks log&nbsp;gf.</p>
+      <p>Hydrogen and He II also offer the <strong>series</strong> plate, where
+         levels are whole n-shells and each vertical bundle is one spectral
+         series closed by its dashed series limit.</p>
+      <p>The bar down the left of the plate sets the <strong>energy
+         window</strong>. Drag either end stop to close in on a region — helium
+         and iron both keep their interesting structure in a narrow slice of the
+         full range — or double-click the bar to open it out again.</p>
+      <p>Wavelengths follow the convention of both the book and NIST: vacuum
+         below 2000 Å, air through the optical, vacuum again beyond 2 µm. The
+         <em>Vacuum</em> and <em>Air</em> settings override that if you would
+         rather have one medium throughout.</p>
+    </details>
+  </aside>
+
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

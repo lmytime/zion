@@ -1,0 +1,299 @@
+# ZIon
+
+**Grotrian diagrams of astrophysical interest.**
+*Z* for atomic number, *Ion* for the rest.
+
+**→ [preview.lmytime.com/zion](https://preview.lmytime.com/zion)**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-0.1.0-black.svg)
+![Ions](https://img.shields.io/badge/ions-45-black.svg)
+![Dependencies](https://img.shields.io/badge/dependencies-none-black.svg)
+
+![The Mg II plate: term columns headed 2S, 2P-odd, 2D and 2F-odd, energy in eV up the left and wavenumber in cm-1 down the right, the resonance multiplet pinned in black, and a panel giving its wavelength in air and vacuum, Einstein A, gf and fine-structure components.](docs/zion.jpg)
+
+<sub>Mg II with the 3s ²S – 3p ²P° resonance multiplet pinned — the h and k
+lines, headed by k at λ2795.53. Solid lines are allowed, dot-dashed forbidden;
+the panel expands a multiplet into its fine-structure components.</sub>
+
+An interactive rebuild of Charlotte Moore and Paul Merrill's *Partial Grotrian
+Diagrams of Astrophysical Interest* (NSRDS–NBS 23, 1968), with the atomic data
+taken live from the NIST Atomic Spectra Database instead of hand-drafted.
+
+Forty-five spectra, the ones whose lines you actually meet in astronomical
+spectra:
+
+| | |
+|---|---|
+| **Hydrogen & helium** | H I · He I · He II |
+| **Lithium-like doublets** | Li I · C IV · N V · O VI |
+| **Alkali-like doublets** | Na I · Mg II · Al III · Si IV · K I · Ca II · Sr II · Ba II |
+| **Carbon, nitrogen, oxygen** | C I · C II · C III · N I · N II · N III · N IV · O I · O II · O III |
+| **Nebular diagnostics** | Ne III · Ne V · S II · S III · Ar III · Ar IV |
+| **Iron peak** | Ca I · Sc II · Ti II · Cr II · Mn II · Fe I · Fe II · Fe III · Ni II |
+| **Other metals** | Mg I · Al II · Si II · Si III · Zn II |
+
+The picker lists them flat, in periodic-table order.
+
+```bash
+python3 serve.py
+```
+
+Then open <http://localhost:8000/>.
+
+Everything published lives in **`app/`** — markup, styles, modules and the
+atomic data JSON. It is self-contained and entirely static, so deploying is
+pointing any host at that one folder; there is no build step and nothing to
+install. `serve.py` serves `app/` at the root so local matches deployed exactly.
+The only reason it needs HTTP rather than `file://` is that it fetches JSON.
+
+## Reading a plate
+
+Energy runs up the page and leads the plate: electron volts on the left, ruled
+at round numbers, with the equivalent wavenumbers in cm⁻¹ opposite them on the
+right. The axis never runs below the ground state.
+
+Each short horizontal rule is a **term** — every fine-structure level sharing
+one configuration and one term symbol, collapsed onto their statistically
+weighted mean energy. Columns gather terms by multiplicity and orbital angular
+momentum, highest multiplicity to the left. That is why He I splits visibly
+into two halves: the triplets and singlets barely talk to each other, so
+parahelium and orthohelium stand side by side as the nearly separate atoms they
+behave like.
+
+Every sloping line is a **multiplet**, and its style carries the selection rule,
+following the book:
+
+| style | meaning |
+|---|---|
+| solid | allowed electric dipole, ΔS = 0 |
+| dashed | intercombination — electric dipole, ΔS ≠ 0 |
+| dot-dashed | forbidden — magnetic dipole or electric quadrupole |
+
+Levels carry the heavy rule — they are the structure of the plate — and are
+drawn in solid black. Transitions are set fine and in the same ink at half
+opacity, so a hundred of them can cross without turning the page grey, and
+bundles darken where lines pile up. Stroke weight still tracks log gf, so the
+strong lines read first.
+
+Hydrogen and He II additionally offer the **series** plate of pages 4 and 5:
+levels become whole n-shells, and each vertical bundle is one spectral series —
+Lyman, Balmer, Paschen, Brackett, Pfund, Humphreys — closed by its dashed series
+limit.
+
+## Using it
+
+- Every line rests in neutral grey. **Hover** inks one black and reads its
+  atomic data; **click** pins it. Nothing else on the plate changes. The panel
+  expands a multiplet into its fine-structure components.
+- The **energy-window bar** down the left of the plate has two end stops,
+  ruled in eV like the axis beside it. Drag either to close in on a region —
+  helium and iron both keep their interesting structure in a narrow slice of the
+  full range — or double-click the bar to open it out again. Arrow keys nudge a
+  focused stop. The plate itself is a figure, not a canvas: it does not respond
+  to scrolling or dragging.
+- **find** matches either way. Type digits and it matches the printed
+  wavelength first — `108` finds He I λ10830, not whatever sits nearest 108 Å —
+  falling back to numeric proximity so the list is never empty. Type letters and
+  it matches the transition instead: `3d` returns every line touching a 3d
+  level. ↑/↓ and Enter, or click.
+- The left rail is two independently scrolling panels: the ion list, sorted by
+  element and searchable with `/`, and the controls below it — spectral window,
+  minimum Einstein A, line count, transition type, energy scale, label density
+  and wavelength medium.
+- **SVG** / **PNG** export the current plate. The SVG is self-contained.
+- The URL hash carries the full view, so a particular plate is linkable.
+- The page fits any width. Below about 1020 px the three columns stack into one
+  scrolling document; below 560 px the plate drops its secondary wavenumber
+  axis and scales its own type, rather than shrinking a desktop-sized diagram
+  until the labels are unreadable.
+
+### Defaults
+
+The energy window opens fitted to the levels that actually carry a drawn line:
+
+```
+ymin = max(0,                lowest  drawn level − 0.1 eV)
+ymax = min(ionization limit, highest drawn level + 0.1 eV)
+```
+
+Which levels those are depends on the filters, and that is the point. For 43 of
+the 45 ions the ground state carries a line and the plate starts at zero. The
+two exceptions are the ones where it does not: helium's resonance lines (584,
+537, 522 Å) and He II's Lyman series (303, 256, 243 Å) all fall below the Lyman
+edge and so are outside the default UV–OIR window, leaving nothing attached to
+the ground state. Those plates open on **He I 19.7–24.6 eV**, 2s to 6f, and
+**He II 40.7–54.4 eV**, n = 2 to the limit — the same crop Moore & Merrill use
+for their zoomed singlet and triplet panels, and the only way the interesting
+structure gets the whole page instead of a fifth of it.
+
+Both bounds are clamps, not targets: the window fits the drawn levels and then
+refuses to run past the ground state or the ionization limit, since neither has
+structure to show beyond it. Fe II is the clearest gain — its drawn levels stop
+at 7.8 eV against a 16.2 eV limit, so it recovers half its page.
+
+One consequence worth knowing: because the highest drawn level is normally well
+below the ionization limit, **the limit line and its ∞ marker sit off the top of
+most plates by default**. Si II is the only one of the 45 that still shows it
+without adjustment. The ionization energy is always in the facts panel, and
+dragging the window's upper stop up brings the limit back into view.
+
+The plate opens on the **UV–OIR** window, 912 Å to 25000 Å — the Lyman edge to
+the near-infrared cut-off, which is what a real instrument sees — with **all**
+lines that pass the filters drawn, the **Rydberg** energy scale, wavelengths
+printed on the strongest lines only, and wavelengths in the **standard**
+medium — vacuum below 2000 Å, air through the optical, vacuum again beyond
+2 µm, the convention the book and NIST both use. *Air* and *Vacuum* force one
+medium throughout.
+
+### Two things worth knowing
+
+**The energy scale.** *Rydberg*, the default, warps by the square root of the
+binding energy, which spreads out the levels that otherwise pile up against the
+ionization limit; under it a hydrogenic level sits at a height proportional to
+1 − 1/n. It matters most where the first excited term already lies most of the
+way to the limit — helium puts 2s ³S at 81% of its ionization limit, so a linear
+plate spends four fifths of the page on empty ground-state gap. *Linear* is the
+book's own scale and is one click away.
+
+Because that warp compresses the ground-state end and opens out the approach to
+the limit, no single tick spacing suits the whole axis at every zoom. The ruler
+picks the finest rung of the 1-2-5 ladder — 5, 2, 1, 0.5, 0.2, 0.1 eV and on
+down — whose tightest gap on the page is still legible, so every label is a
+round number and the grid refines as you narrow the window: helium rules at
+5 eV across the full plate and at 0.2 eV once you close in on the Rydberg
+levels.
+
+**Line ranking is per transition type.** An electric-dipole rate runs eight
+decades above a magnetic-dipole one, so a single "strongest N" list would bury
+[O III] λλ4959,5007 — among the brightest lines in a planetary nebula, at
+A ≈ 0.02 s⁻¹ — under every permitted transition in the ion. Allowed,
+intercombination and forbidden lines are therefore ranked separately, each
+against its own kind. The two non-permitted classes are then cut by dynamic
+range rather than by count: three decades below the strongest of their kind.
+That keeps all three of O III's forbidden multiplets, which span only two
+decades and all matter, while trimming Mg II's tail, which spans six and does
+not.
+
+## Data
+
+Levels and lines come from the [NIST Atomic Spectra
+Database](https://physics.nist.gov/asd). The build script collapses them the way
+the book does:
+
+```
+levels (conf, term, J)  ->  terms (conf, term), statistically weighted
+lines  (J_i -> J_k)     ->  multiplets (term_i -> term_k)
+```
+
+A multiplet keeps its individual components, so the app can expand one on
+demand. Multiplet gf is Σ gᵢfᵢₖ over components; the quoted A is the
+weight-averaged Σ gₖAₖᵢ / Σ gₖ.
+
+Each of the three transition classes gets its own strength floor at build time.
+Permitted lines are cut at the per-ion `min_aki`; forbidden lines at 10⁻⁵ s⁻¹;
+and intercombination lines at 1 s⁻¹, because the semi-forbidden density
+diagnostics — C III] λ1909, C II] λ2325 at A = 44 s⁻¹, O III] λλ1661,1666 — are
+ordinary electric-dipole lines that merely break the spin rule, and a
+permitted-line threshold throws all of them away.
+
+For the hydrogenic series plates the shell-to-shell rate is
+A(n′→n) = Σₖ gₖAₖᵢ / 2n′². The denominator is the **full** shell degeneracy, not
+just the sublevels that radiate — metastable 2s carries statistical weight but
+no rate, which is exactly why A(2→1) of hydrogen is 4.70 × 10⁸ s⁻¹ and not the
+6.26 × 10⁸ s⁻¹ of 2p→1s alone.
+
+### Wavelengths
+
+Everything is stored in vacuum and converted for display with the Morton (2000)
+index of refraction.
+
+NIST ASD serves wavelengths in the standard three-regime convention — vacuum
+below 2000 Å, air from 2000 Å to 2 µm, vacuum again above — regardless of its
+CSV header, which always reads `obs_wl_vac`, and it rejects an explicit medium
+parameter. `build_data.py` infers the regime from the value; `validate.py`
+pins that down against known lines on both sides of both boundaries. This is
+also the book's convention, and the app's default *Standard* setting. *Air* and
+*Vacuum* override it if you would rather have one medium throughout.
+
+## Rebuilding the data
+
+```bash
+python3 build/build_data.py            # all ions
+python3 build/build_data.py he_i c_iv  # just these
+python3 build/build_data.py --offline  # from build/cache/, no network
+python3 build/validate.py              # regression test
+```
+
+The build writes into `app/data/`. Raw NIST responses are cached under
+`build/cache/` — untracked, since it is 16 MB of CSV that the shipped JSON
+already distils — so re-runs are free and, once populated, the build reproduces
+without a network connection. To add an ion, append an entry to
+`build/ions.py` and rebuild — the caps there control how much of the level and
+line list survives into the shipped JSON.
+
+`validate.py` checks 182 lines an astronomer would recognise on sight — Lyα, Hα,
+the Na D lines, Ca II H & K and the infrared triplet, the [O II] and [S II]
+density pairs, the [O III] and [N II] nebular lines, the Mg I b triplet, the
+Fe II and Cr II and Mn II UV multiplets, the Li-like resonance doublets —
+against their accepted laboratory wavelengths, with the medium stated per line.
+Run it after any change to the build.
+
+Three lines in the catalogue are deliberately absent because ASD tabulates no
+transition probability for them and so they cannot be ranked: Ni II λ1370 and
+λ1741, and Si III] λ1892, which has no ASD entry at all. `validate.py` records
+each with a comment rather than quietly passing.
+
+## Layout
+
+```
+app/                 everything that gets published — deploy this folder
+  index.html
+  css/style.css
+  js/{main,layout,render,ui,physics}.js
+  data/              one JSON per ion, plus index.json
+                     (~3 MB, loaded one ion at a time)
+build/               ions.py, build_data.py, validate.py, cache/
+reference/           NSRDS-NBS 23 (Moore & Merrill 1968)
+serve.py             development server; serves app/ and sends no-store
+```
+
+Nothing outside `app/` is needed at runtime: `build/` regenerates the data,
+`reference/` is the source monograph, `serve.py` is for development.
+
+`layout.js` is pure geometry and holds no DOM; `render.js` draws; `physics.js`
+owns every unit conversion. The two plate styles — term columns and hydrogenic
+series — are separate layout functions over the same data.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
+
+That covers the software. The atomic data in `app/data/` is derived from the
+NIST Atomic Spectra Database, and `reference/nbsnsrds23.pdf` is a National
+Bureau of Standards publication; both are works of the U.S. Government and not
+subject to copyright in the United States. NIST asks that the database be cited
+when its data are used.
+
+## Citing
+
+If ZIon is useful in published work, please cite the database underneath it —
+NIST asks that it be cited wherever its data are used:
+
+> Kramida, A., Ralchenko, Yu., Reader, J. and NIST ASD Team, *NIST Atomic
+> Spectra Database* (version 5), https://physics.nist.gov/asd,
+> doi:10.18434/T4W30F
+
+## Releases
+
+Current version **0.1.0** (2026-08-04). See [CHANGELOG.md](CHANGELOG.md).
+
+## Sources
+
+- Moore, C. E. & Merrill, P. W. 1968, *Partial Grotrian Diagrams of
+  Astrophysical Interest*, NSRDS–NBS 23. Reprint of Appendix A of Merrill,
+  *Lines of the Chemical Elements in Astronomical Spectra*, Carnegie Inst.
+  Washington Publ. 610, 1956.
+- Kramida, A., Ralchenko, Yu., Reader, J. & NIST ASD Team, *NIST Atomic Spectra
+  Database*, <https://physics.nist.gov/asd>.
+- Morton, D. C. 2000, ApJS 130, 403 — the air/vacuum conversion.
