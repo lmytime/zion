@@ -459,6 +459,44 @@ def read_lines(csv_text: str):
     return out
 
 
+def read_transition_routes(csv_text: str):
+    """Every transition ASD lists, whether or not it has an A value.
+
+    read_lines() drops rows without one, because a line that cannot be ranked
+    cannot be drawn.  Metastability is a different question: it asks whether a
+    decay route *exists*, which an unmeasured line answers just as well as a
+    measured one.  S II's 3d levels are the case in point -- ASD lists
+    3p3 4S* -> 3d 4D as an ordinary E1 transition but gives it no rate, and
+    judging on the ranked list alone would call those levels metastable when
+    they plainly are not.
+    """
+    rows = list(csv.reader(io.StringIO(csv_text)))
+    if not rows:
+        return []
+    header = [h.strip() for h in rows[0]]
+    idx = {name: i for i, name in enumerate(header)}
+
+    def col(row, name):
+        i = idx.get(name)
+        return row[i] if (i is not None and i < len(row)) else ""
+
+    out = []
+    for row in rows[1:]:
+        if not row or all(not c.strip() for c in row):
+            continue
+        if declean(row[0]).startswith(("obs_wl", "ritz_wl")):
+            continue
+        ei, _ = parse_energy(col(row, "Ei(cm-1)"))
+        ek, _ = parse_energy(col(row, "Ek(cm-1)"))
+        out.append(dict(
+            Ei=ei, Ek=ek,
+            conf_i=declean(col(row, "conf_i")), term_i=declean(col(row, "term_i")),
+            conf_k=declean(col(row, "conf_k")), term_k=declean(col(row, "term_k")),
+            type=declean(col(row, "Type")).upper(),
+        ))
+    return out
+
+
 def classify(ttype: str, mult_i: int, mult_k: int) -> str:
     """Moore & Merrill's three line styles."""
     if any(tag in ttype for tag in FORBIDDEN_TYPES):
@@ -468,7 +506,7 @@ def classify(ttype: str, mult_i: int, mult_k: int) -> str:
     return "allowed"                # solid
 
 
-def build_multiplets(lines, terms, cfg):
+def build_multiplets(lines, terms, cfg, routes=None):
     by_energy = {}
     for t in terms.values():
         for lv in t["levels"]:
@@ -486,6 +524,13 @@ def build_multiplets(lines, terms, cfg):
 
     groups = {}
     unmatched = 0
+    # A term is metastable when it has no electric-dipole route down: every
+    # line leaving it downwards is a magnetic-dipole or electric-quadrupole
+    # one, so it cannot empty quickly and instead accumulates population.  That
+    # is exactly the condition behind Moore & Merrill's dot-dashed style, so
+    # the marked levels and the dot-dashed lines always agree.  Judged on the
+    # *whole* ASD line list, before any strength or window filtering, since
+    # whether a level can decay is a fact about the atom, not about the plate.
     for ln in lines:
         ki = find_term(ln["conf_i"], ln["term_i"], ln["Ei"])
         kk = find_term(ln["conf_k"], ln["term_k"], ln["Ek"])
@@ -494,6 +539,22 @@ def build_multiplets(lines, terms, cfg):
             continue
         lo, hi = (ki, kk) if terms[ki]["E"] <= terms[kk]["E"] else (kk, ki)
         groups.setdefault((lo, hi), []).append(ln)
+
+    has_e1_down = {}
+    for ln in (routes if routes is not None else lines):
+        ki = find_term(ln["conf_i"], ln["term_i"], ln["Ei"])
+        kk = find_term(ln["conf_k"], ln["term_k"], ln["Ek"])
+        if ki is None or kk is None or ki == kk:
+            continue
+        hi = ki if terms[ki]["E"] > terms[kk]["E"] else kk
+        e1 = not any(tag in ln["type"] for tag in FORBIDDEN_TYPES)
+        has_e1_down[hi] = has_e1_down.get(hi, False) or e1
+
+    for key, term in terms.items():
+        # No listed downward line at all means "not known to be metastable",
+        # which is the honest answer for the ground term and for anything ASD
+        # has no transitions for.
+        term["meta"] = key in has_e1_down and not has_e1_down[key]
 
     min_allowed = cfg.get("min_aki", 1.0e4)
     out = []
@@ -680,9 +741,11 @@ def sig_round(x, digits=6):
 def build_ion(cfg, offline: bool) -> dict:
     spectrum = cfg["spectrum"]
     levels, limit = read_levels(fetch_levels(spectrum, offline))
-    raw_lines = read_lines(fetch_lines(spectrum, offline))
+    lines_csv = fetch_lines(spectrum, offline)
+    raw_lines = read_lines(lines_csv)
+    routes = read_transition_routes(lines_csv)
     terms, all_terms = build_terms(levels, limit, cfg)
-    multiplets, unmatched = build_multiplets(raw_lines, terms, cfg)
+    multiplets, unmatched = build_multiplets(raw_lines, terms, cfg, routes)
 
     # Drop terms that ended up isolated (no drawn transition), except the ground
     # term, which anchors the energy scale.

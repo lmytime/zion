@@ -139,6 +139,15 @@ function updateLegendCounts() {
     const row = $(`#legend-${k}`);
     if (row) row.classList.toggle('is-zero', n === 0);
   }
+  const meta = (state.view.terms ?? []).filter((t) => t.meta).length;
+  const metaRow = $('#legend-meta');
+  if (metaRow) {
+    metaRow.querySelector('.legend-count').textContent = String(meta);
+    metaRow.classList.toggle('is-zero', meta === 0);
+    // Series plates work in whole n-shells, where metastability is not a
+    // property of the level drawn, so the key has nothing to say.
+    metaRow.hidden = state.view.kind === 'series';
+  }
   $('#status-count').textContent =
     `${state.visible} of ${state.total} drawn`;
 }

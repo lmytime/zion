@@ -225,7 +225,7 @@ function drawTermMode(root, view, ion, state) {
     for (const it of items) {
       const t = it.t;
       const g = el('g', {
-        class: 'lv', 'data-key': t.key,
+        class: 'lv' + (t.meta ? ' is-meta' : ''), 'data-key': t.key,
       }, gLevels);
       el('line', { class: 'lv-line',
         x1: t.x - tickHalf, x2: t.x + tickHalf, y1: t.y, y2: t.y }, g);

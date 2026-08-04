@@ -315,6 +315,7 @@ export function showTerm(t, ion, state, connected) {
     ['Statistical weight', `g = ${t.g}`],
     ['Parity', t.parity],
     ['Levels', String(t.levels.length)],
+    ['Metastable', t.meta ? 'yes — no E1 decay' : 'no'],
   ];
   const lv = t.levels.map((l) => `<tr>
       <td>${l.J ?? '—'}</td><td class="n">${l.E.toLocaleString('en-US',

@@ -70,6 +70,22 @@ following the book:
 | dashed | intercombination — electric dipole, ΔS ≠ 0 |
 | dot-dashed | forbidden — magnetic dipole or electric quadrupole |
 
+A level rule set at part strength is **metastable**: no electric-dipole route
+leads down out of it, so it cannot empty as fast as it fills and instead holds
+population — which is where the forbidden lines come from. Ca II's 3d ²D behaves
+this way, and so do the 2p² ¹D and ¹S terms behind [O III] λλ4959,5007 and
+λ4363. The build works this out from the whole ASD line list, including
+transitions ASD gives no rate for, since whether a decay route exists is a
+separate question from whether anyone has measured it.
+
+The criterion is the strict one — no E1 decay at all — which is deliberately the
+same condition behind the dot-dashed line style, so the marked levels and the
+dot-dashed lines always agree. Two consequences: levels that decay only by an
+intercombination line are *not* marked, because those are still electric dipole
+(C III 2s2p ³P°, behind C III] λ1909, is long-lived but shows as ordinary); and
+a level whose only route down is two-photon is missed, because that is not a
+line and ASD does not list it (He I 2s ¹S is the one case in this set).
+
 Levels carry the heavy rule — they are the structure of the plate — and are
 drawn in solid black. Transitions are set fine and in the same ink at half
 opacity, so a hundred of them can cross without turning the page grey, and

@@ -2,6 +2,30 @@
 
 Notable changes to ZIon. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- **Metastable levels are marked** — a level rule set at part strength has no
+  electric-dipole route down, so it holds population instead of emptying as
+  fast as it fills, which is where the forbidden lines come from. Ca II 3d ²D,
+  the 2p² ¹D and ¹S terms behind [O III] λλ4959,5007 and λ4363, and Fe II's 23
+  low even-parity terms all read this way. Shown in the legend with a count,
+  and reported in the term card.
+
+  Worked out at build time from the *whole* ASD line list, including
+  transitions ASD gives no rate for: whether a decay route exists is a separate
+  question from whether anyone has measured it. Judging on the ranked list
+  alone wrongly called S II's 3d levels metastable, because ASD lists
+  3p³ ⁴S° → 3d ⁴D as an ordinary E1 transition but gives it no A value.
+
+  The criterion is the strict one — no E1 decay at all — deliberately the same
+  condition behind the dot-dashed line style, so marked levels and dot-dashed
+  lines always agree. Levels that decay only by an intercombination line are
+  therefore not marked (C III 2s2p ³P°, behind C III] λ1909), and a level whose
+  only route down is two-photon is missed, since that is not a line and ASD
+  does not list it (He I 2s ¹S).
+
 ## [0.1.0] — 2026-08-04
 
 First release.
