@@ -455,7 +455,7 @@ cite { font-style: italic; }
 .swatch { width: 34px; height: 8px; flex: 0 0 auto; }
 .swatch line { stroke: var(--ink); stroke-opacity: var(--line-alpha);
   stroke-width: 1.1; }
-.swatch-lv line { stroke-opacity: .45; stroke-width: 2.6; }
+.swatch-lv line { stroke-opacity: 1; stroke-width: 5; }
 
 .status { margin: 0; font-size: 11px; color: var(--ink-mute);
   display: flex; gap: 14px; align-items: baseline; }
@@ -500,12 +500,12 @@ cite { font-style: italic; }
 /* --- levels --- */
 .lv-line { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: butt; }
 
-/* Metastable levels have no electric-dipole route down, so they hold their
-   population and feed the forbidden lines. Set at part strength to mark them
-   apart from levels that empty as fast as they fill. */
-.lv.is-meta .lv-line { stroke-opacity: .45; }
+/* Metastable levels cannot empty by electric dipole, so they hold their
+   population and feed the forbidden lines. Drawn as a heavy bar: they are the
+   levels that matter most on the plate, so they carry the most ink. */
+.lv.is-meta .lv-line { stroke-width: 5; }
 .lv.is-meta.is-hover .lv-line,
-.lv.is-meta.is-sel .lv-line { stroke-opacity: 1; }
+.lv.is-meta.is-sel .lv-line { stroke-width: 6.2; }
 .shell-line { stroke: var(--ink); stroke-width: 1.9; }
 .lv-hit { stroke: transparent; stroke-width: 13; cursor: pointer; }
 .lv-label {

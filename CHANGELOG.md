@@ -6,7 +6,7 @@ Notable changes to ZIon. Versions follow [semantic versioning](https://semver.or
 
 ### Added
 
-- **Metastable levels are marked** — a level rule set at part strength cannot
+- **Metastable levels are marked** — a level drawn as a heavy bar cannot
   empty by an electric-dipole transition, so it holds population and radiates
   through the forbidden channels instead. Shown in the legend with a count.
 

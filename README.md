@@ -70,7 +70,7 @@ following the book:
 | dashed | intercombination — electric dipole, ΔS ≠ 0 |
 | dot-dashed | forbidden — magnetic dipole or electric quadrupole |
 
-A level rule set at part strength is **metastable**: it cannot empty by an
+A level drawn as a heavy bar is **metastable**: it cannot empty by an
 electric-dipole transition, so it holds population and radiates through the
 forbidden channels instead. That is where the nebular lines come from — Ca II's
 3d ²D behind [Ca II] λλ7291,7324, the 2p² ¹D and ¹S terms behind [O III]
