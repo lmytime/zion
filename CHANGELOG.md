@@ -2,6 +2,16 @@
 
 Notable changes to ZIon. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- **Deploy workflow** — `app/` is rsynced to the server over SSH when it
+  changes on `main`, or on demand from the Actions tab. Checks the payload
+  before touching the server, prunes files the repo no longer has, and warns if
+  the host key is unverified. Host, user, key and path come from repository
+  secrets.
+
 ## [0.1.1] — 2026-08-04
 
 ### Added

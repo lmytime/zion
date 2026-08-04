@@ -247,6 +247,39 @@ pins that down against known lines on both sides of both boundaries. This is
 also the book's convention, and the app's default *Standard* setting. *Air* and
 *Vacuum* override it if you would rather have one medium throughout.
 
+## Deploying
+
+`.github/workflows/deploy.yml` rsyncs `app/` to the server over SSH whenever
+`app/` changes on `main`, and can also be run by hand from the Actions tab.
+Nothing outside `app/` is sent — the build tooling, the reference monograph and
+the screenshot are not needed at runtime.
+
+Set these under **Settings → Secrets and variables → Actions**:
+
+| Secret | |
+|---|---|
+| `DEPLOY_HOST` | server hostname or IP |
+| `DEPLOY_USER` | ssh user |
+| `DEPLOY_KEY` | private ssh key, whole file including the BEGIN/END lines |
+| `DEPLOY_PATH` | directory served at `/zion`, e.g. `/var/www/preview/zion` |
+| `DEPLOY_PORT` | optional, defaults to 22 |
+| `DEPLOY_KNOWN_HOSTS` | optional but wanted — output of `ssh-keyscan -H your.host` |
+
+Make a key for this and nothing else, and put only its public half in the
+server's `authorized_keys`:
+
+```bash
+ssh-keygen -t ed25519 -f zion-deploy -C "github-actions zion" -N ""
+```
+
+Two things worth knowing before the first run. The sync uses `--delete`, so
+anything in `DEPLOY_PATH` that is not in `app/` is removed — that is what stops
+a renamed ion lingering on the server, but it means the directory must hold
+this site and nothing else. And without `DEPLOY_KNOWN_HOSTS` the workflow has
+to accept whatever host key it is offered on the first connection, which gives
+up exactly the protection host-key checking exists for; it warns when that
+happens.
+
 ## Rebuilding the data
 
 ```bash
@@ -287,6 +320,7 @@ app/                 everything that gets published — deploy this folder
 build/               ions.py, build_data.py, validate.py, cache/
 reference/           NSRDS-NBS 23 (Moore & Merrill 1968)
 serve.py             development server; serves app/ and sends no-store
+.github/workflows/   deploy.yml, rsyncs app/ to the server
 ```
 
 Nothing outside `app/` is needed at runtime: `build/` regenerates the data,
