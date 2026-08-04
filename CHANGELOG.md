@@ -6,6 +6,17 @@ Notable changes to ZIon. Versions follow [semantic versioning](https://semver.or
 
 ### Added
 
+- **Ion data is prefetched** — once the first plate is up, the rest of the ions
+  are pulled in the background four at a time, so switching costs a redraw
+  rather than a round trip. Honours `Save-Data`: the whole set is about 3.4 MB,
+  which is nothing on a desktop connection and quite a lot on a metered one.
+
+  Two races come with it, both handled. Fetches are cached as promises, so a
+  click landing mid-sweep joins the request already in flight instead of
+  starting a second one; and each selection is stamped, so a slow load cannot
+  land after a newer click and redraw the plate for an ion the reader has
+  already left.
+
 - **Deploy workflow** — `app/` is rsynced to the server over SSH when it
   changes on `main`, or on demand from the Actions tab. Checks the payload
   before touching the server, prunes files the repo no longer has, and warns if

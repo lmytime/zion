@@ -42,7 +42,15 @@ const state = {
 // minA is derived; the slider edits the exponent so it can span 15 decades.
 Object.defineProperty(state, 'minA', { get() { return 10 ** this.minLogA; } });
 
+// Ion id -> Promise of its data.  Caching the *promise* rather than the result
+// means a click that lands while a fetch is already in flight joins it instead
+// of starting a second one.
 const cache = new Map();
+
+// How many ion files to pull at once while prefetching.  Enough to keep the
+// connection busy, few enough that a click during the sweep is not queued
+// behind a dozen others.
+const PREFETCH_CONCURRENCY = 4;
 
 // ---------------------------------------------------------------------- boot
 
@@ -60,17 +68,64 @@ async function boot() {
   ui.buildControls(state, onControlChange);
   wireChrome();
   await selectIon(state.ionId, true);
+
+  const whenIdle = window.requestIdleCallback
+    ?? ((fn) => setTimeout(fn, 250));
+  whenIdle(prefetchIons, { timeout: 2000 });
 }
 
-async function loadIon(id) {
-  if (cache.has(id)) return cache.get(id);
-  const ion = await fetch(`${DATA}/${id}.json`).then((r) => r.json());
-  cache.set(id, ion);
-  return ion;
+function loadIon(id) {
+  if (!cache.has(id)) {
+    cache.set(id, fetch(`${DATA}/${id}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+        return r.json();
+      })
+      .catch((err) => {
+        // Drop the failed promise so a later click can try again rather than
+        // being handed the same rejection for the rest of the session.
+        cache.delete(id);
+        throw err;
+      }));
+  }
+  return cache.get(id);
 }
+
+/**
+ * Pull the rest of the ions in the background once the first plate is up, so
+ * switching is instant rather than a round trip.
+ *
+ * The whole set is about 3.4 MB, which is nothing on a desktop connection and
+ * quite a lot on a metered one, so a reader who has asked their browser to
+ * save data does not get it: they keep the original fetch-on-click behaviour.
+ * Failures are ignored — a miss just means that ion loads when clicked.
+ */
+function prefetchIons() {
+  if (navigator.connection?.saveData) return;
+  const queue = (state.index?.ions ?? [])
+    .map((i) => i.id)
+    .filter((id) => !cache.has(id));
+  let next = 0;
+  const worker = async () => {
+    while (next < queue.length) {
+      const id = queue[next++];
+      try {
+        await loadIon(id);
+      } catch { /* falls back to loading on click */ }
+    }
+  };
+  for (let i = 0; i < PREFETCH_CONCURRENCY; i++) worker();
+}
+
+let selectSeq = 0;
 
 async function selectIon(id, initial = false) {
+  // Prefetching makes rapid clicking cheap, and therefore likely.  Stamp each
+  // selection so a slow load cannot land after a newer one and redraw the
+  // plate for an ion the reader has already moved on from.
+  const seq = ++selectSeq;
   const ion = await loadIon(id);
+  if (seq !== selectSeq) return;
   state.ionId = id;
   state.ion = ion;
   state.selection = null;

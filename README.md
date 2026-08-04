@@ -134,6 +134,10 @@ limit.
   and wavelength medium.
 - **SVG** / **PNG** export the current plate. The SVG is self-contained.
 - The URL hash carries the full view, so a particular plate is linkable.
+- Once the first plate is up, the remaining ions are fetched in the background,
+  so switching is instant rather than a round trip. A reader whose browser is
+  set to save data keeps the original fetch-on-click behaviour, since the whole
+  set is about 3.4 MB.
 - The page fits any width. Below about 1020 px the three columns stack into one
   scrolling document; below 560 px the plate drops its secondary wavenumber
   axis and scales its own type, rather than shrinking a desktop-sized diagram
