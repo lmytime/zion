@@ -2,7 +2,7 @@
 
 Notable changes to ZIon. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## [0.1.1] — 2026-08-04
 
 ### Added
 
@@ -83,4 +83,5 @@ before it was a feature:
   the sublevels that radiate, which is why A(2→1) of hydrogen is
   4.70 × 10⁸ s⁻¹ and not the 6.26 × 10⁸ s⁻¹ of 2p→1s alone.
 
+[0.1.1]: https://preview.lmytime.com/zion
 [0.1.0]: https://preview.lmytime.com/zion

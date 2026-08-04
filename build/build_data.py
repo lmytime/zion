@@ -43,7 +43,7 @@ OUT = os.path.join(ROOT, "app", "data")
 
 ASD_LEVELS = "https://physics.nist.gov/cgi-bin/ASD/energy1.pl"
 ASD_LINES = "https://physics.nist.gov/cgi-bin/ASD/lines1.pl"
-USER_AGENT = "zion/0.1 (Grotrian diagram builder; https://preview.lmytime.com/zion)"
+USER_AGENT = "zion/0.1.1 (Grotrian diagram builder; https://preview.lmytime.com/zion)"
 
 # A_ki [s^-1] = 6.6702e15 * (g_i/g_k) * f_ik / lambda_vac[A]^2
 #   =>  g_i f_ik = 1.49919e-16 * lambda_vac[A]^2 * g_k * A_ki

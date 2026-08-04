@@ -6,7 +6,7 @@
 **→ [preview.lmytime.com/zion](https://preview.lmytime.com/zion)**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.0-black.svg)
+![Version](https://img.shields.io/badge/version-0.1.1-black.svg)
 ![Ions](https://img.shields.io/badge/ions-45-black.svg)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-black.svg)
 
@@ -317,7 +317,7 @@ NIST asks that it be cited wherever its data are used:
 
 ## Releases
 
-Current version **0.1.0** (2026-08-04). See [CHANGELOG.md](CHANGELOG.md).
+Current version **0.1.1** (2026-08-04). See [CHANGELOG.md](CHANGELOG.md).
 
 ## Sources
 
