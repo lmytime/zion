@@ -6,25 +6,27 @@ Notable changes to ZIon. Versions follow [semantic versioning](https://semver.or
 
 ### Added
 
-- **Metastable levels are marked** — a level rule set at part strength has no
-  electric-dipole route down, so it holds population instead of emptying as
-  fast as it fills, which is where the forbidden lines come from. Ca II 3d ²D,
-  the 2p² ¹D and ¹S terms behind [O III] λλ4959,5007 and λ4363, and Fe II's 23
-  low even-parity terms all read this way. Shown in the legend with a count,
-  and reported in the term card.
+- **Metastable levels are marked** — a level rule set at part strength cannot
+  empty by an electric-dipole transition, so it holds population and radiates
+  through the forbidden channels instead. Shown in the legend with a count.
 
-  Worked out at build time from the *whole* ASD line list, including
-  transitions ASD gives no rate for: whether a decay route exists is a separate
-  question from whether anyone has measured it. Judging on the ranked list
-  alone wrongly called S II's 3d levels metastable, because ASD lists
-  3p³ ⁴S° → 3d ⁴D as an ordinary E1 transition but gives it no A value.
+  Decided on two criteria from the literature, because each covers a case the
+  other cannot. Structural: *"all states of even parity located below the
+  lowest state of odd parity are by definition metastable"* (FERRUM project) —
+  parity blocks E1 outright, needs no transition data, cannot be misled by gaps
+  in the line list, but is sufficient rather than necessary. Lifetime:
+  τ_rad ≥ 10⁻² s, the nebular threshold, with τ = 1 / ΣA. A level whose only
+  listed E1 route carries no rate is left unmarked, since the number that would
+  settle it is the one that is missing.
 
-  The criterion is the strict one — no E1 decay at all — deliberately the same
-  condition behind the dot-dashed line style, so marked levels and dot-dashed
-  lines always agree. Levels that decay only by an intercombination line are
-  therefore not marked (C III 2s2p ³P°, behind C III] λ1909), and a level whose
-  only route down is two-photon is missed, since that is not a line and ASD
-  does not list it (He I 2s ¹S).
+  Cross-checked against a published count: FERRUM gives 62 metastable levels
+  for Fe II; the parity rule on the NIST level list returns 63, the difference
+  being the ground level itself.
+
+- **Decay rates and lifetimes in the term panel** — ΣA and τ for the term and
+  for each of its fine-structure levels. A term is not uniform: C III 2s2p ³P°
+  spans four decades across its three levels, J = 0 with no decay route at all,
+  J = 1 at 8.8 ms through C III] λ1909, and J = 2 at 193 s.
 
 ## [0.1.0] — 2026-08-04
 

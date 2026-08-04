@@ -70,27 +70,42 @@ following the book:
 | dashed | intercombination — electric dipole, ΔS ≠ 0 |
 | dot-dashed | forbidden — magnetic dipole or electric quadrupole |
 
-A level rule set at part strength is **metastable**: no electric-dipole route
-leads down out of it, so it cannot empty as fast as it fills and instead holds
-population — which is where the forbidden lines come from. Ca II's 3d ²D behaves
-this way, and so do the 2p² ¹D and ¹S terms behind [O III] λλ4959,5007 and
-λ4363. The build works this out from the whole ASD line list, including
-transitions ASD gives no rate for, since whether a decay route exists is a
-separate question from whether anyone has measured it.
+A level rule set at part strength is **metastable**: it cannot empty by an
+electric-dipole transition, so it holds population and radiates through the
+forbidden channels instead. That is where the nebular lines come from — Ca II's
+3d ²D behind [Ca II] λλ7291,7324, the 2p² ¹D and ¹S terms behind [O III]
+λλ4959,5007 and λ4363, and Fe II's low even-parity terms behind its forest of
+[Fe II] lines.
 
-The criterion is the strict one — no E1 decay at all — which is deliberately the
-same condition behind the dot-dashed line style, so the marked levels and the
-dot-dashed lines always agree. Two consequences: levels that decay only by an
-intercombination line are *not* marked, because those are still electric dipole
-(C III 2s2p ³P°, behind C III] λ1909, is long-lived but shows as ordinary); and
-a level whose only route down is two-photon is missed, because that is not a
-line and ASD does not list it (He I 2s ¹S is the one case in this set).
+Two criteria appear in the literature, and the build uses both, because each
+covers a case the other cannot:
 
-Levels carry the heavy rule — they are the structure of the plate — and are
-drawn in solid black. Transitions are set fine and in the same ink at half
-opacity, so a hundred of them can cross without turning the page grey, and
-bundles darken where lines pile up. Stroke weight still tracks log gf, so the
-strong lines read first.
+- **Structural.** *"All states of even parity that are located below the lowest
+  state of odd parity are by definition metastable"* — the
+  [FERRUM project](https://arxiv.org/pdf/0910.0699). Electric dipole is blocked
+  by parity outright, so this needs no transition data and cannot be misled by
+  gaps in the line list. It is sufficient but not necessary: C III 2s2p ³P° has
+  an odd-parity route down and is still long-lived, because what blocks it is
+  spin, not parity.
+- **Lifetime.** τ_rad ≥ 10⁻² s, the threshold nebular work uses, with
+  τ = 1 / ΣA over every downward transition. This is the general definition,
+  but it can only be applied where NIST gives rates for all the E1 routes out.
+
+So: no E1 route listed → metastable structurally. E1 routes listed and all of
+them rated → decide on the lifetime. An E1 route listed with no rate attached →
+left unmarked, because the one number that would settle it is the one that is
+missing.
+
+The panel gives ΣA and τ for the term and for each of its fine-structure
+levels, which is worth opening, because a term is not uniform. C III 2s2p ³P°
+spans four decades across its three levels: J = 0 has no decay route at all,
+J = 1 lives 8.8 ms through the C III] λ1909 intercombination line, and J = 2
+lives 193 s. The term's own figures are the statistically weighted mean.
+
+Checked against a published count: FERRUM gives 62 metastable levels for Fe II,
+and the parity rule applied to the NIST level list returns 63 — the difference
+being the ground level itself, which is not metastable but simply the ground
+state.
 
 Hydrogen and He II additionally offer the **series** plate of pages 4 and 5:
 levels become whole n-shells, and each vertical bundle is one spectral series —

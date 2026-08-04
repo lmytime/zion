@@ -3,7 +3,8 @@
 
 import {
   displayWavelength, fmtWl, fmtWlShort, sci, cmToEv, wlToEv, bandOf,
-  levelText, termText, prettyConfig, superscript, KINDS, MEDIA, BANDS,
+  levelText, termText, prettyConfig, superscript, fmtLifetime, META_TAU,
+  KINDS, MEDIA, BANDS,
 } from './physics.js';
 import { TOPN_ALL, isAllLines } from './layout.js';
 
@@ -304,6 +305,22 @@ function componentTable(m, state) {
       <tbody>${rows}</tbody></table>${more}</details>`;
 }
 
+/**
+ * Why a term is or is not metastable.  Two criteria, and the wording says
+ * which one applied: parity blocks E1 outright, or the lifetime clears the
+ * threshold nebular work uses.
+ */
+function metaVerdict(t) {
+  if (!t.meta) {
+    if (t.tau != null && t.tau < META_TAU) {
+      return `no — decays in ${fmtLifetime(t.tau)}`;
+    }
+    return 'no';
+  }
+  if (t.A > 0) return `yes — lives ${fmtLifetime(t.tau)}, past 10 ms`;
+  return 'yes — no electric-dipole route down';
+}
+
 /** Detail card for one term. */
 export function showTerm(t, ion, state, connected) {
   const rows = [
@@ -315,11 +332,17 @@ export function showTerm(t, ion, state, connected) {
     ['Statistical weight', `g = ${t.g}`],
     ['Parity', t.parity],
     ['Levels', String(t.levels.length)],
-    ['Metastable', t.meta ? 'yes — no E1 decay' : 'no'],
+    ['—'],
+    ['ΣA<sub>ki</sub>', t.A > 0
+      ? `${sci(t.A)} s⁻¹ <em>g-weighted</em>` : '— <em>no rated decay</em>'],
+    ['Lifetime', fmtLifetime(t.tau)],
+    ['Metastable', metaVerdict(t)],
   ];
   const lv = t.levels.map((l) => `<tr>
       <td>${l.J ?? '—'}</td><td class="n">${l.E.toLocaleString('en-US',
-    { maximumFractionDigits: 3 })}</td><td class="n">${l.g}</td></tr>`).join('');
+    { maximumFractionDigits: 3 })}</td><td class="n">${l.g}</td>
+      <td class="n">${l.A > 0 ? sci(l.A) : '—'}</td>
+      <td class="n">${fmtLifetime(l.tau)}</td></tr>`).join('');
 
   $('#readout').innerHTML = `
     <div class="card">
@@ -330,7 +353,8 @@ export function showTerm(t, ion, state, connected) {
       <details class="comps" open>
         <summary>Fine structure</summary>
         <table class="comp-table">
-          <thead><tr><th>J</th><th>E (cm⁻¹)</th><th>g</th></tr></thead>
+          <thead><tr><th>J</th><th>E (cm⁻¹)</th><th>g</th>
+            <th>ΣA (s⁻¹)</th><th>τ</th></tr></thead>
           <tbody>${lv}</tbody></table></details>
       <p class="src">${connected} drawn transition${connected === 1 ? '' : 's'} touch this term</p>
     </div>`;

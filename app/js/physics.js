@@ -137,6 +137,18 @@ export function fmtEvTick(ev) {
   return String(parseFloat(ev.toFixed(a < 1 ? 3 : 2)));
 }
 
+/** Radiative lifetime, in whichever unit keeps it readable. */
+export function fmtLifetime(tau) {
+  if (tau == null || !isFinite(tau) || tau <= 0) return '—';
+  if (tau >= 1) return `${sci(tau, 3)} s`;
+  if (tau >= 1e-3) return `${sci(tau * 1e3, 3)} ms`;
+  if (tau >= 1e-6) return `${sci(tau * 1e6, 3)} µs`;
+  return `${sci(tau * 1e9, 3)} ns`;
+}
+
+/** Threshold nebular work uses to call a level metastable. */
+export const META_TAU = 1e-2;
+
 export function fmtEnergy(cm, unit) {
   if (cm == null) return '—';
   if (unit === 'eV') return `${cmToEv(cm).toFixed(4)} eV`;

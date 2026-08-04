@@ -493,6 +493,9 @@ def read_transition_routes(csv_text: str):
             conf_i=declean(col(row, "conf_i")), term_i=declean(col(row, "term_i")),
             conf_k=declean(col(row, "conf_k")), term_k=declean(col(row, "term_k")),
             type=declean(col(row, "Type")).upper(),
+            # Carried so a route can be told apart from an *unrated* route:
+            # the distinction is what decides "long-lived" from "unknown".
+            aki=parse_float(col(row, "Aki(s^-1)")),
         ))
     return out
 
@@ -504,6 +507,99 @@ def classify(ttype: str, mult_i: int, mult_k: int) -> str:
     if mult_i and mult_k and mult_i != mult_k:
         return "intercombination"   # dashed
     return "allowed"                # solid
+
+
+# A level is metastable when it cannot empty by an electric-dipole transition,
+# so it holds population and radiates instead through the forbidden channels.
+# Two criteria appear in the literature and this uses both, because each covers
+# a case the other cannot:
+#
+#   structural   "All states of even parity that are located below the lowest
+#                state of odd parity are by definition metastable" (FERRUM
+#                project, Hartman et al.).  E1 is blocked by parity outright,
+#                so this needs no transition data at all and cannot be fooled
+#                by gaps in the line list.  It is sufficient, not necessary:
+#                C III 2s2p 3P* has an odd-parity route down and is still
+#                long-lived, because what blocks it is spin rather than parity.
+#
+#   lifetime     tau_rad >= 10^-2 s, the threshold nebular work uses, where
+#                tau = 1 / sum(A) over every downward transition.  This is the
+#                general definition, but it can only be applied where ASD gives
+#                rates for all the E1 routes out of the level.
+#
+# So: no E1 route listed -> metastable on the structural argument.  E1 routes
+# listed and all of them rated -> decide on the lifetime.  An E1 route listed
+# with no rate attached -> unknown, and left unmarked, because the one number
+# that would settle it is the one that is missing.  That last case is real:
+# ASD lists S II 3p3 4S* -> 3d 4D as an ordinary E1 transition and gives it no
+# A value, and treating the absent rate as zero would call those levels
+# metastable when they plainly are not.  The unknown verdict needs *every* E1
+# route out to be unrated, because ASD sometimes carries a rated line and an
+# unrated duplicate of it: C III] 1908.7 appears both ways, and reading only
+# the second would throw away the rate that settles the question.
+META_TAU = 1.0e-2  # seconds
+
+
+def mark_metastable(terms, rated_lines, all_lines, find_term):
+    """Attach total decay rate, radiative lifetime and metastability."""
+    by_energy = {}
+    for t in terms.values():
+        for lv in t["levels"]:
+            lv["A"] = 0.0
+            by_energy.setdefault(round(lv["E"], 2), lv)
+
+    # Total downward decay rate of each J-level: every rated transition it sits
+    # at the top of.
+    for ln in rated_lines:
+        if not ln.get("aki") or ln["Ei"] is None or ln["Ek"] is None:
+            continue
+        lv = by_energy.get(round(max(ln["Ei"], ln["Ek"]), 2))
+        if lv is not None:
+            lv["A"] += ln["aki"]
+
+    # Does an E1 route lead down, and is it rated?  Judged on every listed
+    # transition, rated or not.
+    e1_route, e1_rated, e1_unrated = set(), set(), set()
+    for ln in all_lines:
+        ki = find_term(ln["conf_i"], ln["term_i"], ln["Ei"])
+        kk = find_term(ln["conf_k"], ln["term_k"], ln["Ek"])
+        if ki is None or kk is None or ki == kk:
+            continue
+        hi = ki if terms[ki]["E"] > terms[kk]["E"] else kk
+        if any(tag in ln["type"] for tag in FORBIDDEN_TYPES):
+            continue
+        e1_route.add(hi)
+        (e1_rated if ln.get("aki") else e1_unrated).add(hi)
+
+    lowest = {"even": None, "odd": None}
+    for t in terms.values():
+        cur = lowest.get(t["parity"])
+        if cur is None or t["E"] < cur:
+            lowest[t["parity"]] = t["E"]
+    ground = min((t["E"] for t in terms.values()), default=0.0)
+
+    for key, t in terms.items():
+        gtot = sum(lv["g"] for lv in t["levels"]) or 1.0
+        a = sum(lv["g"] * lv["A"] for lv in t["levels"]) / gtot
+        t["A"] = sig_round(a)
+        t["tau"] = sig_round(1.0 / a) if a > 0 else None
+
+        opposite = lowest["odd" if t["parity"] == "even" else "even"]
+        t["belowOpposite"] = opposite is None or t["E"] < opposite
+
+        if t["E"] <= ground:
+            t["meta"] = False            # the ground term, by convention
+        elif key not in e1_route:
+            t["meta"] = True             # no E1 route down at all
+        elif key in e1_unrated and key not in e1_rated:
+            t["meta"] = False            # every E1 route out is unrated
+        else:
+            t["meta"] = a > 0 and (1.0 / a) >= META_TAU
+
+    for t in terms.values():
+        for lv in t["levels"]:
+            lv["tau"] = sig_round(1.0 / lv["A"]) if lv["A"] > 0 else None
+            lv["A"] = sig_round(lv["A"])
 
 
 def build_multiplets(lines, terms, cfg, routes=None):
@@ -540,21 +636,8 @@ def build_multiplets(lines, terms, cfg, routes=None):
         lo, hi = (ki, kk) if terms[ki]["E"] <= terms[kk]["E"] else (kk, ki)
         groups.setdefault((lo, hi), []).append(ln)
 
-    has_e1_down = {}
-    for ln in (routes if routes is not None else lines):
-        ki = find_term(ln["conf_i"], ln["term_i"], ln["Ei"])
-        kk = find_term(ln["conf_k"], ln["term_k"], ln["Ek"])
-        if ki is None or kk is None or ki == kk:
-            continue
-        hi = ki if terms[ki]["E"] > terms[kk]["E"] else kk
-        e1 = not any(tag in ln["type"] for tag in FORBIDDEN_TYPES)
-        has_e1_down[hi] = has_e1_down.get(hi, False) or e1
-
-    for key, term in terms.items():
-        # No listed downward line at all means "not known to be metastable",
-        # which is the honest answer for the ground term and for anything ASD
-        # has no transitions for.
-        term["meta"] = key in has_e1_down and not has_e1_down[key]
+    mark_metastable(terms, lines, routes if routes is not None else lines,
+                    find_term)
 
     min_allowed = cfg.get("min_aki", 1.0e4)
     out = []
