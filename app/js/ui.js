@@ -37,7 +37,7 @@ export function buildIonList(index, state, onPick) {
   const ul = h('ul', { class: 'ion-ul' });
   for (const ion of ions) {
     const [sym, num] = ion.spectrum.split(' ');
-    ul.appendChild(h('li', {}, [
+    const li = h('li', {}, [
       h('button', {
         class: 'ion-btn', 'data-id': ion.id, type: 'button',
         onclick: () => onPick(ion.id),
@@ -49,7 +49,9 @@ export function buildIonList(index, state, onPick) {
         h('span', { class: 'ion-meta' },
           `${ion.element} · IP ${ion.ionizationEnergy.toFixed(2)} eV`),
       ]),
-    ]));
+    ]);
+    li.dataset.keys = searchKeys(ion).join('\u0001');
+    ul.appendChild(li);
   }
   host.appendChild(ul);
   markActive(state.ionId);
@@ -61,16 +63,85 @@ export function markActive(id) {
   });
 }
 
-export function filterIonList(query) {
-  const q = query.trim().toLowerCase();
-  let anyShown = false;
-  $$('.ion-btn').forEach((b) => {
-    const t = b.textContent.toLowerCase() + ' ' + (b.title || '').toLowerCase();
-    const show = !q || t.includes(q);
-    b.parentElement.hidden = !show;
-    anyShown ||= show;
+const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8,
+  ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15 };
+
+/**
+ * Every way somebody might name an ion.
+ *
+ * Spectroscopic notation is written with a space and a Roman numeral, but
+ * nobody types it that way under pressure: "feii", "fe2", "fe 2" and "iron"
+ * should all reach Fe II, and the numeral is the stage, not the charge, so
+ * Fe II is iron-plus-one. The blurb goes in too, which is what lets a famous
+ * wavelength — 5007, 1548 — find its ion.
+ */
+function searchKeys(ion) {
+  const [sym, num = 'I'] = ion.spectrum.split(' ');
+  const stage = ROMAN[num.toLowerCase()] ?? ion.charge + 1;
+  return [
+    ion.spectrum, `${sym}${num}`, `${sym}${stage}`, sym, ion.element,
+    String(ion.Z), `+${ion.charge}`, ion.blurb,
+  ].map((x) => String(x).toLowerCase());
+}
+
+const norm = (q) => q.toLowerCase().replace(/[\s._+-]/g, '');
+
+/**
+ * Rank the list against a query and reorder it, best first.
+ *
+ * `wavelengths` maps an ion id to its drawn wavelengths where they have been
+ * fetched, so typing 6563 finds H I. It is only as complete as the background
+ * prefetch, which is why it ranks below the name match rather than replacing
+ * it: a name always works, a wavelength works once the data has arrived.
+ */
+export function filterIonList(query, wavelengths) {
+  const raw = query.trim();
+  const q = norm(raw);
+  const ul = $('#ion-list .ion-ul');
+  if (!ul) return true;
+  const items = [...ul.children];
+
+  if (!q) {
+    items.forEach((li) => { li.hidden = false; li.style.order = ''; });
+    $('#ion-list').classList.remove('is-empty');
+    return true;
+  }
+
+  const num = /^\d{3,6}$/.test(raw.replace(/[^\d]/g, ''))
+    ? parseFloat(raw.replace(/[^\d.]/g, '')) : NaN;
+
+  let shown = 0;
+  const scored = items.map((li, i) => {
+    const keys = (li.dataset.keys || '').split('\u0001');
+    const id = li.querySelector('.ion-btn')?.dataset.id;
+    // 0 exact name, 1 name prefix, 2 name substring, 3 blurb, 4 wavelength
+    let tier = 9;
+    keys.forEach((k, ki) => {
+      const nk = norm(k);
+      const isBlurb = ki === keys.length - 1;
+      if (!nk.includes(q)) return;
+      if (isBlurb) tier = Math.min(tier, 3);
+      else if (nk === q) tier = Math.min(tier, 0);
+      else if (nk.startsWith(q)) tier = Math.min(tier, 1);
+      else tier = Math.min(tier, 2);
+    });
+    if (tier === 9 && isFinite(num) && wavelengths) {
+      const list = wavelengths.get(id);
+      if (list && list.some((w) => Math.abs(w - num) < Math.max(1, num * 4e-4))) {
+        tier = 4;
+      }
+    }
+    return { li, tier, i };
   });
-  return anyShown;
+
+  scored.sort((a, b) => (a.tier - b.tier) || (a.i - b.i));
+  scored.forEach((sc, rank) => {
+    sc.li.hidden = sc.tier === 9;
+    sc.li.style.order = String(rank);
+    if (sc.tier !== 9) shown++;
+  });
+  $('#ion-list').classList.toggle('is-empty', shown === 0);
+  return shown > 0;
 }
 
 // -------------------------------------------------------------------- controls
@@ -321,6 +392,71 @@ function metaVerdict(t) {
   return 'yes — no electric-dipole route down';
 }
 
+/**
+ * A Grotrian diagram of the term's own fine structure.
+ *
+ * The splitting is thousandths of an eV against a plate that spans tens, so
+ * these transitions cannot be drawn where they belong — at that scale the
+ * whole term is one rule. They get their own frame instead, at their own
+ * scale, which is where [C II] 158 µm, [O III] 52 and 88 µm and the rest of
+ * the far-infrared coolants actually live.
+ */
+function fineStructureSvg(t, state) {
+  const levels = [...t.levels].sort((a, b) => a.E - b.E);
+  if (levels.length < 2 || !t.fs?.length) return '';
+
+  const W = 258;
+  const rowH = 30;
+  const H = Math.max(96, levels.length * rowH + 46);
+  const top = 30;
+  const bot = H - 22;
+  const lo = levels[0].E;
+  const hi = levels[levels.length - 1].E;
+  const y = (e) => (hi > lo ? bot - (e - lo) / (hi - lo) * (bot - top) : bot);
+
+  const x0 = 34;
+  const x1 = W - 10;
+  const rules = levels.map((l) => {
+    const yy = y(l.E).toFixed(1);
+    return `<line class="fsl" x1="${x0}" x2="${x1}" y1="${yy}" y2="${yy}"/>`
+      + `<text class="fsj" x="${x0 - 6}" y="${+yy + 3.2}">${l.J ?? '—'}</text>`;
+  }).join('');
+
+  // One column per transition, tallest span first so the labels stagger.
+  const lines = [...t.fs].sort((a, b) => (b.Ehi - b.Elo) - (a.Ehi - a.Elo));
+  const step = (x1 - x0 - 16) / Math.max(1, lines.length);
+  const drawn = lines.map((f, i) => {
+    const xx = (x0 + 12 + step * (i + 0.5)).toFixed(1);
+    const ya = y(f.Elo).toFixed(1);
+    const yb = y(f.Ehi).toFixed(1);
+    const { wl } = displayWavelength(f.wl, state.medium);
+    return `<line class="fst" x1="${xx}" x2="${xx}" y1="${ya}" y2="${yb}"/>`
+      + `<text class="fsw" x="${+xx + 3}" y="${+ya - 4}" `
+      + `transform="rotate(-90 ${+xx + 3} ${+ya - 4})">${fmtWlShort(wl)}</text>`;
+  }).join('');
+
+  return `<svg class="fs-plate" viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="Fine structure of the ${termText(t.term)} term">
+      ${rules}${drawn}</svg>`;
+}
+
+function fineStructureTable(t, state) {
+  if (!t.fs?.length) return '';
+  const rows = t.fs.map((f) => {
+    const d = displayWavelength(f.wl, state.medium);
+    return `<tr><td>${f.Ji ?? '—'}</td><td>${f.Jk ?? '—'}</td>`
+      + `<td class="n">${fmtWl(d.wl)}</td>`
+      + `<td class="n">${sci(f.aki)}</td><td>${f.type}</td></tr>`;
+  }).join('');
+  return `<details class="comps" open>
+    <summary>Fine structure — ${t.fs.length} transition${t.fs.length === 1 ? '' : 's'}</summary>
+    ${fineStructureSvg(t, state)}
+    <table class="comp-table">
+      <thead><tr><th>J<sub>i</sub></th><th>J<sub>k</sub></th>
+        <th>λ (Å)</th><th>A<sub>ki</sub> (s⁻¹)</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></details>`;
+}
+
 /** Detail card for one term. */
 export function showTerm(t, ion, state, connected) {
   const rows = [
@@ -350,8 +486,9 @@ export function showTerm(t, ion, state, connected) {
       <h2 class="card-title">${prettyConfig(t.label)} ${termText(t.term)}</h2>
       <div class="card-lambda">${cmToEv(t.E).toFixed(3)} <span>eV</span></div>
       <dl class="spec">${rows.map(rowHtml).join('')}</dl>
+      ${fineStructureTable(t, state)}
       <details class="comps" open>
-        <summary>Fine structure</summary>
+        <summary>Levels</summary>
         <table class="comp-table">
           <thead><tr><th>J</th><th>E (cm⁻¹)</th><th>g</th>
             <th>ΣA (s⁻¹)</th><th>τ</th></tr></thead>

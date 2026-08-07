@@ -6,6 +6,38 @@ Notable changes to ZIon. Versions follow [semantic versioning](https://semver.or
 
 ### Added
 
+- **Fine-structure transitions are kept and drawn.** Lines whose two ends sit
+  on the same term were being discarded outright — 211 of them across 50 ions,
+  including [C II] 158 µm, [O I] 63 and 145 µm, [O III] 52 and 88 µm,
+  [N II] 122 and 205 µm and [Si II] 34.8 µm: the principal coolants of the
+  interstellar medium and the lines Spitzer, Herschel, ALMA and JWST are built
+  around. They cannot go on the plate, where the splitting is thousandths of an
+  eV against an axis spanning tens, so each term now carries its own small
+  Grotrian frame in the panel at fine-structure scale.
+
+  No strength floor applies to them, deliberately. A rate scales as ν³, so
+  [C II] 158 µm radiates at 2.3 × 10⁻⁶ s⁻¹ — two hundred times under the floor
+  that suits optical forbidden lines — and is still the brightest line in most
+  star-forming galaxies, because collisions keep the upper level populated.
+
+- **32 more ions, 77 in total.** The mid-infrared nebular set (Ne II, O IV,
+  S IV, Ar II), an entire missing regime of coronal and high-ionization species
+  (O V, Ne IV, Mg X, Si VI, Si X, Fe VII, Fe X, Fe XI, Fe XIII, Fe XIV —
+  including [Fe XIV] λ5303, the green coronal line), the photospheric neutrals
+  the monograph itself draws (Si I, S I, Al I, Sc I, Ti I, V I, V II, Cr I,
+  Mn I, Co I, Ni I, Cu I, Zn I), the neutron-capture markers (Y II, La II,
+  Eu II) and two interstellar absorbers (Ar I, P II).
+
+  Zr II is deliberately absent: NIST carries 135 levels for it but its line
+  list is unclassified and unrated — 207 rows, not one with a transition
+  probability — so there is nothing to rank or draw. The build now refuses to
+  ship an empty plate rather than producing one silently.
+
+- **Better ion search.** Matches any way an ion might be named — `Fe II`,
+  `feii`, `fe2`, `iron`, `26` — ranks exact over prefix over substring, reads
+  the blurbs so `coronal` finds a family, and once the prefetch has landed
+  matches wavelengths too: `5007` finds O III, `6563` finds H I.
+
 - **Ion data is prefetched** — once the first plate is up, the rest of the ions
   are pulled in the background four at a time, so switching costs a redraw
   rather than a round trip. Honours `Save-Data`: the whole set is about 3.4 MB,

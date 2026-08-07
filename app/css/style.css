@@ -195,7 +195,16 @@ cite { font-style: italic; }
   padding: 0 16px;
 }
 
-.ion-ul { list-style: none; margin: 0; padding: 0; }
+/* flex so search results can be reordered by relevance without touching the DOM */
+.ion-ul { list-style: none; margin: 0; padding: 0; display: flex;
+  flex-direction: column; }
+
+#ion-list.is-empty::after {
+  content: 'no ion matches';
+  display: block; padding: 14px 16px;
+  font-family: var(--serif); font-style: italic; font-size: 12.5px;
+  color: var(--ink-faint);
+}
 
 .ion-btn {
   display: block; width: 100%; text-align: left;
@@ -637,6 +646,16 @@ cite { font-style: italic; }
   margin-left: .4em; }
 .spec-rule { grid-column: 1 / -1; border-top: 1px solid var(--rule);
   margin: 5px 0; }
+
+/* The fine-structure frame in the term panel: a Grotrian diagram of one
+   term's own splitting, at a scale where it is actually visible. */
+.fs-plate { width: 100%; height: auto; display: block; margin: 6px 0 10px; }
+.fs-plate .fsl { stroke: var(--ink); stroke-width: 2.2; }
+.fs-plate .fst { stroke: var(--ink); stroke-opacity: var(--line-alpha);
+  stroke-width: 1; stroke-dasharray: 9 3 1.5 3; }
+.fs-plate .fsj { font-family: var(--mono); font-size: 8.5px; fill: var(--ink-mute);
+  text-anchor: end; }
+.fs-plate .fsw { font-family: var(--mono); font-size: 7.5px; fill: var(--ink-soft); }
 
 .comps { margin: 0 0 12px; }
 .comps summary {

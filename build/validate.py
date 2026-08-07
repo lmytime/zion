@@ -205,6 +205,50 @@ CHECKS = {
     "zn_ii": [
         (2026.137, VAC, "2026"), (2062.660, VAC, "2063"),
     ],
+    # --- fine structure inside a ground term: the far-infrared coolants -----
+    # Quoted in vacuum, which is the convention past 2 um.
+    "c_ii":   [(1577409.0, VAC, "[C II] 158 um")],
+    "n_ii":   [(1218000.0, VAC, "[N II] 122 um"), (2053000.0, VAC, "[N II] 205 um")],
+    "ne_ii":  [(128136.0, VAC, "[Ne II] 12.81 um")],
+    "o_iv":   [(259130.0, VAC, "[O IV] 25.9 um"), (1067.83, VAC, "O IV 1068")],
+    "s_iv":   [(105105.0, VAC, "[S IV] 10.51 um")],
+    "ar_ii":  [(69853.0, VAC, "[Ar II] 6.985 um")],
+
+    # --- coronal and high ionization ---------------------------------------
+    "o_v":    [(629.73, VAC, "O V 630"), (1218.39, VAC, "O V] 1218")],
+    "ne_iv":  [(2422.56, VAC, "[Ne IV] 2423"), (2425.14, VAC, "[Ne IV] 2425")],
+    "mg_x":   [(609.79, VAC, "Mg X 610"), (624.94, VAC, "Mg X 625")],
+    "si_vi":  [(19646.0, VAC, "[Si VI] 1.96 um")],
+    "si_x":   [(14305.0, VAC, "[Si X] 1.43 um")],
+    "fe_vii": [(6086.97, AIR, "[Fe VII] 6087")],
+    "fe_x":   [(6374.51, AIR, "[Fe X] 6374 red coronal")],
+    "fe_xi":  [(7891.94, AIR, "[Fe XI] 7892")],
+    "fe_xiii": [(10746.80, AIR, "[Fe XIII] 10747"), (10797.95, AIR, "[Fe XIII] 10798")],
+    "fe_xiv": [(5302.86, AIR, "[Fe XIV] 5303 green coronal")],
+
+    # --- photospheric neutrals ---------------------------------------------
+    "si_i":   [(3905.52, AIR, "Si I 3906"), (10827.09, AIR, "Si I 10827")],
+    "s_i":    [(9212.86, AIR, "S I 9213"), (1807.31, VAC, "S I 1807")],
+    "al_i":   [(3961.52, AIR, "Al I 3962"), (6696.02, AIR, "Al I 6696")],
+    "sc_i":   [(3907.48, AIR, "Sc I 3907")],
+    "ti_i":   [(4981.73, AIR, "Ti I 4982"), (5210.39, AIR, "Ti I 5210")],
+    "v_i":    [(4379.24, AIR, "V I 4379")],
+    "v_ii":   [(3093.11, AIR, "V II 3093")],
+    "cr_i":   [(4254.33, AIR, "Cr I 4254"), (5206.04, AIR, "Cr I 5206")],
+    "mn_i":   [(4030.75, AIR, "Mn I 4031"), (5394.67, AIR, "Mn I 5395")],
+    "co_i":   [(3845.47, AIR, "Co I 3845")],
+    "ni_i":   [(3414.76, AIR, "Ni I 3415")],
+    "cu_i":   [(3247.54, AIR, "Cu I 3248"), (5105.54, AIR, "Cu I 5106")],
+    "zn_i":   [(3345.01, AIR, "Zn I 3345"), (2138.57, AIR, "Zn I 2139")],
+
+    # --- neutron capture ----------------------------------------------------
+    "y_ii":   [(4883.68, AIR, "Y II 4884"), (5087.42, AIR, "Y II 5087")],
+    "la_ii":  [(3949.10, AIR, "La II 3949"), (4086.71, AIR, "La II 4087")],
+    "eu_ii":  [(4129.70, AIR, "Eu II 4130"), (3819.67, AIR, "Eu II 3820")],
+
+    # --- interstellar absorption --------------------------------------------
+    "ar_i":   [(1048.22, VAC, "Ar I 1048"), (1066.66, VAC, "Ar I 1067")],
+    "p_ii":   [(4602.08, AIR, "P II 4602")],
 }
 
 
@@ -218,6 +262,8 @@ def check_ion(ion_id: str, wants) -> tuple[int, int, list[str]]:
 
     vac_pool = [c["wl"] for m in ion["multiplets"] for c in m["components"]]
     vac_pool += [s["wl"] for s in ion.get("series", [])]
+    # Fine-structure lines hang off their term rather than sitting between two.
+    vac_pool += [f["wl"] for t in ion["terms"] for f in t.get("fs", [])]
     air_pool = [to_air(w) for w in vac_pool]
 
     failures = []
@@ -227,7 +273,12 @@ def check_ion(ion_id: str, wants) -> tuple[int, int, list[str]]:
             failures.append(f"{name}: no lines at all")
             continue
         hit = min(pool, key=lambda h: abs(h - wl))
-        tol = max(0.25, wl * 4e-5)
+        # ASD quotes the far-infrared fine-structure lines to four or five
+        # significant figures, and its ground-term splittings can differ from
+        # the astronomical literature in the fourth digit. Loosen there; the
+        # candidates inside one term are decades apart, so this still cannot
+        # match the wrong line.
+        tol = max(0.25, wl * (1.5e-3 if wl > 1e5 else 4e-5))
         if abs(hit - wl) >= tol:
             failures.append(
                 f"{name}: want {wl:.3f} ({medium}), nearest {hit:.3f}, "

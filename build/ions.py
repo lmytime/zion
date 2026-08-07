@@ -318,6 +318,215 @@ IONS = [
         blurb="λλ2026,2062. Zinc barely depletes onto dust, so it reads the "
               "true metallicity of a damped Lyman-α system.",
     ),
+
+    # ------------------------------------------------- mid-infrared nebular
+    # Their headline lines are fine-structure splittings inside the ground
+    # term, which is why they only became worth adding once those were kept.
+    dict(
+        id="ne_ii", spectrum="Ne II", element="Neon", Z=10, charge=1,
+        group="Nebular diagnostics", hydrogenic=False, min_aki=1.0e4, **LIGHT,
+        blurb="[Ne II] 12.81 µm, the brightest mid-infrared nebular line and a "
+              "standard star-formation tracer for Spitzer and JWST.",
+    ),
+    dict(
+        id="o_iv", spectrum="O IV", element="Oxygen", Z=8, charge=3,
+        group="Nebular diagnostics", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="[O IV] 25.89 µm needs 55 eV to make, so with [Ne V] it separates "
+              "an accreting black hole from a starburst. O IV] λ1401 in the UV.",
+    ),
+    dict(
+        id="s_iv", spectrum="S IV", element="Sulphur", Z=16, charge=3,
+        group="Nebular diagnostics", hydrogenic=False, min_aki=1.0e4, **LIGHT,
+        blurb="[S IV] 10.51 µm, which with [S III] and [Ne II] fixes the "
+              "ionization parameter of a mid-infrared H II region.",
+    ),
+    dict(
+        id="ar_ii", spectrum="Ar II", element="Argon", Z=18, charge=1,
+        group="Nebular diagnostics", hydrogenic=False, min_aki=1.0e4, **LIGHT,
+        blurb="[Ar II] 6.99 µm. Argon is a noble gas and never locks into "
+              "dust, so its abundance is read straight.",
+    ),
+
+    # ------------------------------------------------ coronal & high ionization
+    dict(
+        id="o_v", spectrum="O V", element="Oxygen", Z=8, charge=4,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="λ630 in resonance and the O V] λ1218 intercombination line, "
+              "formed near 2.5×10⁵ K in the solar transition region.",
+    ),
+    dict(
+        id="ne_iv", spectrum="Ne IV", element="Neon", Z=10, charge=3,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e4, **LIGHT,
+        blurb="[Ne IV] λλ2422,2425, a high-excitation nebular pair that fills "
+              "the ionization gap between [Ne III] and [Ne V].",
+    ),
+    dict(
+        id="mg_x", spectrum="Mg X", element="Magnesium", Z=12, charge=9,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e5, **SIMPLE,
+        blurb="λλ610,625, the lithium-like doublet of the million-degree solar "
+              "corona and a standard SOHO/UVCS diagnostic.",
+    ),
+    dict(
+        id="si_vi", spectrum="Si VI", element="Silicon", Z=14, charge=5,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e2, **LIGHT,
+        blurb="[Si VI] 1.96 µm, the brightest near-infrared coronal line and a "
+              "way to see an active nucleus through obscuring dust.",
+    ),
+    dict(
+        id="si_x", spectrum="Si X", element="Silicon", Z=14, charge=9,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e2, **LIGHT,
+        blurb="[Si X] 1.43 µm, needing 351 eV — among the highest-ionization "
+              "lines reachable from the ground.",
+    ),
+    dict(
+        id="fe_vii", spectrum="Fe VII", element="Iron", Z=26, charge=6,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e2, **COMPLEX,
+        blurb="[Fe VII] λ6087, the classic optical coronal line of Seyfert "
+              "nuclei and the marker of gas too hot for ordinary photoionization.",
+    ),
+    dict(
+        id="fe_x", spectrum="Fe X", element="Iron", Z=26, charge=9,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e1, **COMPLEX,
+        blurb="[Fe X] λ6374, the red coronal line — 10⁶ K gas, seen at solar "
+              "eclipse and in active galaxies alike.",
+    ),
+    dict(
+        id="fe_xi", spectrum="Fe XI", element="Iron", Z=26, charge=10,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e1, **COMPLEX,
+        blurb="[Fe XI] λ7892, a coronal line whose ratio against [Fe X] λ6374 "
+              "measures the temperature of the emitting plasma.",
+    ),
+    dict(
+        id="fe_xiii", spectrum="Fe XIII", element="Iron", Z=26, charge=12,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e1, **COMPLEX,
+        blurb="[Fe XIII] λλ10747,10798 in the near infrared — a density "
+              "diagnostic for the corona and the target of coronal magnetometry.",
+    ),
+    dict(
+        id="fe_xiv", spectrum="Fe XIV", element="Iron", Z=26, charge=13,
+        group="Coronal & high ionization", hydrogenic=False, min_aki=1.0e1, **COMPLEX,
+        blurb="[Fe XIV] λ5303, the green coronal line — the feature that in "
+              "1869 was put down to a new element, 'coronium', for seventy years.",
+    ),
+
+    # ------------------------------------------------ photospheric neutrals
+    dict(
+        id="si_i", spectrum="Si I", element="Silicon", Z=14, charge=0,
+        group="Other metals", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="Drawn on page 26 of the monograph. λ3905 and the 1.06 µm "
+              "multiplet anchor silicon abundances in cool stars.",
+    ),
+    dict(
+        id="s_i", spectrum="S I", element="Sulphur", Z=16, charge=0,
+        group="Other metals", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="Page 34 of the monograph. The λ9212 triplet in the near infrared "
+              "and λλ1807,1826 in the ultraviolet.",
+    ),
+    dict(
+        id="al_i", spectrum="Al I", element="Aluminium", Z=13, charge=0,
+        group="Other metals", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="λλ3944,3961 and the λλ6696,6698 doublet used for aluminium in "
+              "globular-cluster stars, where it traces proton-capture burning.",
+    ),
+    dict(
+        id="sc_i", spectrum="Sc I", element="Scandium", Z=21, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 42 of the monograph. Weak in the Sun but strong in cool "
+              "giants, where it helps separate temperature from gravity.",
+    ),
+    dict(
+        id="ti_i", spectrum="Ti I", element="Titanium", Z=22, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 46 of the monograph. Its many low-excitation lines make it "
+              "one of the better thermometers for a cool photosphere.",
+    ),
+    dict(
+        id="v_i", spectrum="V I", element="Vanadium", Z=23, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 50 of the monograph. Vanadium is strongly hyperfine-split, "
+              "which broadens its lines and complicates abundance work.",
+    ),
+    dict(
+        id="v_ii", spectrum="V II", element="Vanadium", Z=23, charge=1,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 48 of the monograph. The ionized stage dominates in warmer "
+              "stars, where V I has largely disappeared.",
+    ),
+    dict(
+        id="cr_i", spectrum="Cr I", element="Chromium", Z=24, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 54 of the monograph. λλ4254,4275,4290 are among the "
+              "strongest metal lines in a solar-type spectrum.",
+    ),
+    dict(
+        id="mn_i", spectrum="Mn I", element="Manganese", Z=25, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 58 of the monograph. The λ4030 triplet, hyperfine-split, "
+              "tracks the delayed enrichment from type Ia supernovae.",
+    ),
+    dict(
+        id="co_i", spectrum="Co I", element="Cobalt", Z=27, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Page 63 of the monograph. Cobalt follows iron closely, which "
+              "makes departures from that ratio worth noticing.",
+    ),
+    dict(
+        id="ni_i", spectrum="Ni I", element="Nickel", Z=28, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="Pages 64 and 65 of the monograph. Hundreds of measurable lines "
+              "make nickel one of the best-determined iron-peak abundances.",
+    ),
+    dict(
+        id="cu_i", spectrum="Cu I", element="Copper", Z=29, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="λλ3247,3274 and λ5105. Copper's rise with metallicity is a test "
+              "of how much of it comes from massive stars.",
+    ),
+    dict(
+        id="zn_i", spectrum="Zn I", element="Zinc", Z=30, charge=0,
+        group="Iron peak", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="λλ4722,4810 and λ2139. Like Zn II it hardly depletes onto dust, "
+              "so it reads the true metal content.",
+    ),
+
+    # ---------------------------------------------------- neutron capture
+    dict(
+        id="y_ii", spectrum="Y II", element="Yttrium", Z=39, charge=1,
+        group="Neutron capture", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="λλ4883,5087. With Zr II and Ba II it fixes the light end of the "
+              "s-process distribution.",
+    ),
+    # Zr II is deliberately absent. NIST ASD carries 135 levels for it but its
+    # line list is unclassified and unrated -- 207 rows, not one with a
+    # transition probability or a level identification -- so there is nothing
+    # to rank, draw or believe. The Zr II lines used in stellar work come from
+    # Kurucz and VALD, which are outside this build's remit.
+    dict(
+        id="la_ii", spectrum="La II", element="Lanthanum", Z=57, charge=1,
+        group="Neutron capture", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="λλ3949,4086. Lanthanum against europium separates s-process "
+              "from r-process enrichment in a metal-poor star.",
+    ),
+    dict(
+        id="eu_ii", spectrum="Eu II", element="Europium", Z=63, charge=1,
+        group="Neutron capture", hydrogenic=False, min_aki=1.0e5, **COMPLEX,
+        blurb="λλ4129,6645 — almost purely r-process, and therefore the "
+              "standard measure of neutron-star-merger enrichment.",
+    ),
+
+    # -------------------------------------------- interstellar absorption
+    dict(
+        id="ar_i", spectrum="Ar I", element="Argon", Z=18, charge=0,
+        group="Other metals", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="λλ1048,1067. Argon ionizes easily, so a low Ar/H in a damped "
+              "Lyman-α system is a sign of leaking ionizing photons.",
+    ),
+    dict(
+        id="p_ii", spectrum="P II", element="Phosphorus", Z=15, charge=1,
+        group="Other metals", hydrogenic=False, min_aki=1.0e5, **LIGHT,
+        blurb="λ1152. Phosphorus barely depletes onto dust, so it gives an "
+              "abundance uncomplicated by grain chemistry.",
+    ),
 ]
 
 BY_ID = {i["id"]: i for i in IONS}

@@ -20,7 +20,7 @@ An interactive rebuild of Charlotte Moore and Paul Merrill's *Partial Grotrian
 Diagrams of Astrophysical Interest* (NSRDS–NBS 23, 1968), with the atomic data
 taken live from the NIST Atomic Spectra Database instead of hand-drafted.
 
-Forty-five spectra, the ones whose lines you actually meet in astronomical
+Seventy-seven spectra, the ones whose lines you actually meet in astronomical
 spectra:
 
 | | |
@@ -29,9 +29,11 @@ spectra:
 | **Lithium-like doublets** | Li I · C IV · N V · O VI |
 | **Alkali-like doublets** | Na I · Mg II · Al III · Si IV · K I · Ca II · Sr II · Ba II |
 | **Carbon, nitrogen, oxygen** | C I · C II · C III · N I · N II · N III · N IV · O I · O II · O III |
-| **Nebular diagnostics** | Ne III · Ne V · S II · S III · Ar III · Ar IV |
-| **Iron peak** | Ca I · Sc II · Ti II · Cr II · Mn II · Fe I · Fe II · Fe III · Ni II |
-| **Other metals** | Mg I · Al II · Si II · Si III · Zn II |
+| **Nebular diagnostics** | Ne III · Ne V · S II · S III · Ar III · Ar IV · Ne II · O IV · S IV · Ar II |
+| **Coronal & high ionization** | O V · Ne IV · Mg X · Si VI · Si X · Fe VII · Fe X · Fe XI · Fe XIII · Fe XIV |
+| **Iron peak** | Ca I · Sc II · Ti II · Cr II · Mn II · Fe I · Fe II · Fe III · Ni II · Sc I · Ti I · V I · V II · Cr I · Mn I · Co I · Ni I · Cu I · Zn I |
+| **Neutron capture** | Y II · La II · Eu II |
+| **Other metals** | Mg I · Al II · Si II · Si III · Zn II · Si I · S I · Al I · Ar I · P II |
 
 The picker lists them flat, in periodic-table order.
 
@@ -69,6 +71,14 @@ following the book:
 | solid | allowed electric dipole, ΔS = 0 |
 | dashed | intercombination — electric dipole, ΔS ≠ 0 |
 | dot-dashed | forbidden — magnetic dipole or electric quadrupole |
+
+Transitions **inside** a term — between the J-levels of its fine structure —
+cannot be drawn where they belong: the splitting is thousandths of an eV
+against an axis spanning tens, so at that scale the whole term is one rule.
+They get their own frame in the panel instead, at their own scale. That is
+where the far-infrared coolants live: [C II] 158 µm, [O I] 63 and 145 µm,
+[O III] 52 and 88 µm, [N II] 122 and 205 µm, [Si II] 34.8 µm, [Ne II] 12.8 µm
+and the rest — 211 of them across 50 ions.
 
 A level drawn as a heavy bar is **metastable**: it cannot empty by an
 electric-dipole transition, so it holds population and radiates through the
@@ -123,6 +133,10 @@ limit.
   full range — or double-click the bar to open it out again. Arrow keys nudge a
   focused stop. The plate itself is a figure, not a canvas: it does not respond
   to scrolling or dragging.
+- The **ion search** takes any way you might name one: `Fe II`, `feii`, `fe2`,
+  `iron`, `26`. It also reads the blurbs, so `coronal` or `s-process` finds a
+  family, and once the background prefetch has landed it matches wavelengths
+  too — `5007` finds O III, `6563` finds H I.
 - **find** matches either way. Type digits and it matches the printed
   wavelength first — `108` finds He I λ10830, not whatever sits nearest 108 Å —
   falling back to numeric proximity so the list is never empty. Type letters and

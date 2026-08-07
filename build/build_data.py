@@ -602,6 +602,45 @@ def mark_metastable(terms, rated_lines, all_lines, find_term):
             lv["A"] = sig_round(lv["A"])
 
 
+def finish_fine_structure(terms):
+    """Sort, thin and round the fine-structure lines gathered per term.
+
+    They are magnetic-dipole or electric-quadrupole transitions between the
+    J-levels of one term: [C II] 158 um, [O III] 52 and 88 um, [Si II] 34.8 um.
+
+    No strength floor at all applies here, and that is deliberate.  A rate
+    scales as nu^3, so a far-infrared line has a minute one -- [C II] 158 um
+    radiates at 2.3e-6 s^-1, two hundred times under the floor that suits the
+    optical forbidden lines -- and is nonetheless the brightest line in most
+    star-forming galaxies, because the upper level sits a few hundred kelvin up
+    and is kept populated by collisions.  Judging these on A would throw away
+    exactly the lines worth having.
+    """
+    for t in terms.values():
+        raw = t.pop("fs", [])
+        seen, out = set(), []
+        for ln in sorted(raw, key=lambda c: -c["aki"]):
+            if not ln["aki"]:
+                continue
+            pair = (ln["J_i"], ln["J_k"])
+            if pair in seen:
+                continue
+            seen.add(pair)
+            lo = min(ln["Ei"], ln["Ek"]) if None not in (ln["Ei"], ln["Ek"]) else None
+            hi = max(ln["Ei"], ln["Ek"]) if None not in (ln["Ei"], ln["Ek"]) else None
+            out.append(dict(
+                wl=round(ln["wl"], 4),
+                aki=sig_round(ln["aki"]),
+                Ji=ln["J_i"], Jk=ln["J_k"],
+                Elo=round(lo, 4) if lo is not None else None,
+                Ehi=round(hi, 4) if hi is not None else None,
+                type=ln["type"] or "E1",
+                acc=ln["acc"],
+            ))
+        out.sort(key=lambda c: c["wl"])
+        t["fs"] = out
+
+
 def build_multiplets(lines, terms, cfg, routes=None):
     by_energy = {}
     for t in terms.values():
@@ -630,8 +669,17 @@ def build_multiplets(lines, terms, cfg, routes=None):
     for ln in lines:
         ki = find_term(ln["conf_i"], ln["term_i"], ln["Ei"])
         kk = find_term(ln["conf_k"], ln["term_k"], ln["Ek"])
-        if ki is None or kk is None or ki == kk:
+        if ki is None or kk is None:
             unmatched += 1
+            continue
+        if ki == kk:
+            # Both ends on the same term: a fine-structure transition inside it.
+            # These cannot be drawn as a line on the plate — the splitting is
+            # thousandths of an eV, invisible against an axis that spans tens —
+            # but they are the far-infrared coolants of the interstellar medium
+            # and the lines current infrared facilities are built around, so
+            # they are kept on the term and drawn there at their own scale.
+            terms[ki].setdefault("fs", []).append(ln)
             continue
         lo, hi = (ki, kk) if terms[ki]["E"] <= terms[kk]["E"] else (kk, ki)
         groups.setdefault((lo, hi), []).append(ln)
@@ -834,9 +882,12 @@ def build_ion(cfg, offline: bool) -> dict:
     # term, which anchors the energy scale.
     used = {m["lower"] for m in multiplets} | {m["upper"] for m in multiplets}
     ground = min(terms.values(), key=lambda t: t["E"])["key"] if terms else None
-    terms = {k: t for k, t in terms.items() if k in used or k == ground}
+    terms = {k: t for k, t in terms.items()
+             if k in used or k == ground or t.get("fs")}
     multiplets = [m for m in multiplets
                   if m["lower"] in terms and m["upper"] in terms]
+
+    finish_fine_structure(terms)
 
     for t in terms.values():
         t["gf_sum"] = sig_round(sum(m["gf"] for m in multiplets
@@ -852,9 +903,17 @@ def build_ion(cfg, offline: bool) -> dict:
         shells = build_shells(levels, limit, cfg.get("max_n", 9))
         series = build_series(spectrum, levels, raw_lines, shells, limit)
 
+    drawn = len(multiplets) + sum(len(t["fs"]) for t in terms.values())
+    if not drawn:
+        raise SystemExit(
+            f"{spectrum}: nothing to draw. ASD returned no rated, classified "
+            f"transitions for it, so the plate would be empty. Drop it from "
+            f"ions.py or source its data elsewhere.")
+
     ion_energy_eV = limit / 8065.543937 if limit else None
     print(f"  {spectrum:<7} levels={len(levels):<5} terms={len(terms):<4} "
-          f"multiplets={len(multiplets):<4} unmatched={unmatched:<5} "
+          f"multiplets={len(multiplets):<4} fs={sum(len(t['fs']) for t in terms.values()):<4} "
+          f"unmatched={unmatched:<5} "
           f"shells={len(shells):<3} series={len(series):<4} limit={limit}")
 
     return dict(

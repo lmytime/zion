@@ -47,6 +47,11 @@ Object.defineProperty(state, 'minA', { get() { return 10 ** this.minLogA; } });
 // of starting a second one.
 const cache = new Map();
 
+// Resolved ion data, and a flattened wavelength list per ion so the ion search
+// can answer "which ion has a line near 6563?" once the prefetch has landed.
+const ready = new Map();
+const waveIndex = new Map();
+
 // How many ion files to pull at once while prefetching.  Enough to keep the
 // connection busy, few enough that a click during the sweep is not queued
 // behind a dozen others.
@@ -81,6 +86,11 @@ function loadIon(id) {
         if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
         return r.json();
       })
+      .then((ion) => {
+        ready.set(id, ion);
+        waveIndex.set(id, indexWavelengths(ion));
+        return ion;
+      })
       .catch((err) => {
         // Drop the failed promise so a later click can try again rather than
         // being handed the same rejection for the rest of the session.
@@ -89,6 +99,24 @@ function loadIon(id) {
       }));
   }
   return cache.get(id);
+}
+
+/** Every wavelength an ion can show, in the medium currently on display. */
+function indexWavelengths(ion) {
+  const out = [];
+  for (const m of ion.multiplets) {
+    for (const c of m.components) out.push(displayWavelength(c.wl, state.medium).wl);
+  }
+  for (const s of ion.series ?? []) out.push(displayWavelength(s.wl, state.medium).wl);
+  for (const t of ion.terms) {
+    for (const f of t.fs ?? []) out.push(displayWavelength(f.wl, state.medium).wl);
+  }
+  return out;
+}
+
+/** The medium changes what a line is called, so the index follows it. */
+function reindexWavelengths() {
+  for (const [id, ion] of ready) waveIndex.set(id, indexWavelengths(ion));
 }
 
 /**
@@ -477,6 +505,7 @@ function wireRangeBar() {
 
 function onControlChange(what) {
   if (what === 'band') ui.syncControls(state);
+  if (what === 'medium') reindexWavelengths();
   draw();
   if (state.selection) describe(state.selection);
   writeHash();
@@ -493,7 +522,7 @@ function updateModeToggle() {
 
 function wireChrome() {
   $('#ion-search').addEventListener('input', (e) => {
-    ui.filterIonList(e.target.value);
+    ui.filterIonList(e.target.value, waveIndex);
   });
 
   $$('#mode-toggle .seg-btn').forEach((b) => {
@@ -602,8 +631,15 @@ function searchMatches(raw) {
   const text = q.toLowerCase();
   const hasText = /[a-z]/i.test(q);
   const lines = state.view?.lines ?? [];
+  // Fine-structure lines hang off a term rather than running between two, so
+  // they are not in view.lines; searching without them would hide [C II] 158um
+  // and every other far-infrared line the ion has.
+  const fs = [];
+  for (const t of state.view?.terms ?? []) {
+    for (const f of t.fs ?? []) fs.push({ ...f, term: t, isFs: true });
+  }
 
-  const scored = lines.map((line) => {
+  const scored = [...lines, ...fs].map((line) => {
     const wl = displayWavelength(line.wl, state.medium).wl;
     const printed = fmtWl(wl);                       // what the reader sees
     const bare = printed.replace('.', '');           // "10830.3" -> "108303"
@@ -638,6 +674,10 @@ function searchMatches(raw) {
 
 function matchLabel(m) {
   const l = m.line;
+  if (l.isFs) {
+    return `${prettyConfig(l.term.label)} ${termText(l.term.term)}`
+      + ` · J ${l.Ji}–${l.Jk}`;
+  }
   if (state.view.kind === 'series') {
     return `${l.series}${l.greek ? ' ' + l.greek : ''} · n = ${l.upper} → ${l.lower}`;
   }
@@ -691,6 +731,17 @@ function pickMatch(i) {
   const m = matches[i];
   if (!m) return;
   closeMatches();
+  if (m.line.isFs) {
+    $$('#plate .is-sel').forEach((n) => n.classList.remove('is-sel'));
+    state.selection = { type: 'term', id: m.line.term.key };
+    const node = findNode(state.selection);
+    if (node) node.classList.add('is-sel');
+    $('#plate').classList.add('has-sel');
+    describe(state.selection);
+    writeHash();
+    $('#find-note').textContent = `${fmtWl(m.wl)} Å`;
+    return;
+  }
   selectLine(m.line);
   $('#find-note').textContent = `${fmtWl(m.wl)} Å`;
 }
