@@ -92,6 +92,17 @@ cite { font-style: italic; }
   letter-spacing: normal;
 }
 
+.mast-right { display: flex; align-items: center; gap: 16px; min-width: 0; }
+
+.gh-link {
+  display: inline-flex; flex: 0 0 auto;
+  color: var(--ink-mute);
+  transition: color .13s var(--ease), transform .13s var(--ease);
+}
+.gh-link:hover, .gh-link:focus-visible { color: var(--ink); }
+.gh-link:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.gh-link svg { width: 21px; height: 21px; fill: currentColor; display: block; }
+
 .mast-cite {
   margin: 0;
   font-size: 11.5px;
@@ -731,7 +742,8 @@ cite { font-style: italic; }
     overflow: visible; }
   .readout { min-height: 0; }
 
-  .masthead { flex-direction: column; align-items: flex-start; gap: .3rem; }
+  .masthead { flex-direction: column; align-items: stretch; gap: .3rem; }
+  .mast-right { justify-content: space-between; }
   .stage-head { flex-direction: column; align-items: stretch; gap: 12px; }
   .stage-tools { flex-wrap: wrap; }
   .find-box { flex: 1; }
