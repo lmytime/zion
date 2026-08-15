@@ -49,11 +49,19 @@ Notable changes to ZIon. Versions follow [semantic versioning](https://semver.or
   land after a newer click and redraw the plate for an ion the reader has
   already left.
 
-- **Deploy workflow** — `app/` is rsynced to the server over SSH when it
-  changes on `main`, or on demand from the Actions tab. Checks the payload
-  before touching the server, prunes files the repo no longer has, and warns if
-  the host key is unverified. Host, user, key and path come from repository
-  secrets.
+- **Deploys to Cloudflare Workers** from GitHub via Workers Builds, replacing
+  the rsync-to-own-server workflow. `app/` is already the finished site, so
+  there is no build step.
+
+  The site keeps its published address at preview.lmytime.com/zion, which is a
+  path rather than a hostname — and that is why it runs on Workers rather than
+  Pages, which can map a host but not a path. `worker/index.js` strips the
+  prefix before the asset server sees the request, and serves unprefixed too so
+  the workers.dev URL keeps working.
+
+  `app/_headers` sets caching. Nothing is content-hashed, so nothing is cached
+  immutably: the shell revalidates each load, code lasts ten minutes, atomic
+  data an hour.
 
 ## [0.1.1] — 2026-08-04
 

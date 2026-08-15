@@ -1,0 +1,35 @@
+{
+  // ZIon on Cloudflare Workers with static assets.
+  //
+  // There is nothing to build: app/ is already the finished site. The Worker
+  // exists only to strip the /zion path prefix, which is what lets the site
+  // keep its published address at preview.lmytime.com/zion.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zion",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-01-01",
+
+  "assets": {
+    "directory": "./app",
+    "binding": "ASSETS",
+    // Not a single-page app: navigation is by URL hash, so every path that is
+    // not a real file genuinely is missing and should say so.
+    "not_found_handling": "none",
+    // Everything under the prefix must reach the Worker to have it stripped,
+    // rather than being matched against assets that live one level up.
+    "run_worker_first": ["/zion", "/zion/*"]
+  },
+
+  // Serving from a path rather than a hostname, so this is a route on the
+  // existing zone, not a custom domain.
+  "routes": [
+    {
+      "pattern": "preview.lmytime.com/zion*",
+      "zone_name": "lmytime.com"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,24 @@
+# Cloudflare parses this rather than serving it.
+#
+# Filenames here are not content-hashed, so nothing may be cached immutably:
+# a rebuild reuses every name. Each rule below is the longest a stale copy can
+# survive a deploy, traded against how often the file is fetched.
+
+# The shell. Kept fresh so a deploy is visible on the next reload.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Code. Short enough that a fix propagates within the hour, long enough that
+# a reader moving between pages is not refetching it.
+/js/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+/css/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=3600
+
+# Atomic data: five megabytes of it, prefetched in full on every first load,
+# and it only changes when NIST is re-scraped. This is the one place a long
+# cache genuinely pays, and hour-old atomic data harms nobody.
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

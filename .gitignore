@@ -2,6 +2,10 @@
 # Delete the folder and re-run build/build_data.py to refetch it.
 build/cache/
 
+# Node — only wrangler, and only for deploying
+node_modules/
+.wrangler/
+
 # Python
 __pycache__/
 *.py[cod]

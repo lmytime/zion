@@ -1,0 +1,16 @@
+{
+  "name": "zion",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Grotrian diagrams of astrophysical interest",
+  "homepage": "https://preview.lmytime.com/zion",
+  "license": "MIT",
+  "scripts": {
+    "dev": "python3 serve.py",
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

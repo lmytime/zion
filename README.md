@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.1.1-black.svg)
 ![Ions](https://img.shields.io/badge/ions-45-black.svg)
-![Dependencies](https://img.shields.io/badge/dependencies-none-black.svg)
+![Runtime dependencies](https://img.shields.io/badge/runtime%20deps-none-black.svg)
 
 ![The Mg II plate: term columns headed 2S, 2P-odd, 2D and 2F-odd, energy in eV up the left and wavenumber in cm-1 down the right, the resonance multiplet pinned in black, and a panel giving its wavelength in air and vacuum, Einstein A, gf and fine-structure components.](docs/zion.jpg)
 
@@ -267,38 +267,48 @@ also the book's convention, and the app's default *Standard* setting. *Air* and
 
 ## Deploying
 
-`.github/workflows/deploy.yml` rsyncs `app/` to the server over SSH whenever
-`app/` changes on `main`, and can also be run by hand from the Actions tab.
-Nothing outside `app/` is sent — the build tooling, the reference monograph and
-the screenshot are not needed at runtime.
+Cloudflare Workers with static assets, deployed from GitHub by Workers Builds.
+`app/` is already the finished site, so there is no build step: Cloudflare
+uploads the directory and runs `wrangler deploy`.
 
-Set these under **Settings → Secrets and variables → Actions**:
+The site keeps its published address at **preview.lmytime.com/zion**, which is
+a *path* rather than a hostname — and that is the whole reason it runs on
+Workers rather than Pages. A custom domain maps a host; it cannot map a path.
+`worker/index.js` strips the `/zion` prefix before handing the request to the
+asset server, so `/zion/js/main.js` resolves to `app/js/main.js`. It also
+serves correctly with no prefix, so the `workers.dev` URL and any future custom
+domain work without a second configuration.
 
-| Secret | |
-|---|---|
-| `DEPLOY_HOST` | server hostname or IP |
-| `DEPLOY_USER` | ssh user |
-| `DEPLOY_KEY` | private ssh key, whole file including the BEGIN/END lines |
-| `DEPLOY_PATH` | directory served at `/zion`, e.g. `/var/www/preview/zion` |
-| `DEPLOY_PORT` | optional, defaults to 22 |
-| `DEPLOY_KNOWN_HOSTS` | optional but wanted — output of `ssh-keyscan -H your.host` |
+Connecting it once, in the Cloudflare dashboard:
 
-Make a key for this and nothing else, and put only its public half in the
-server's `authorized_keys`:
+1. **Workers & Pages → Create → Workers → Connect to Git**, pick `lmytime/zion`
+   on branch `main`.
+2. Leave the **build command empty** and keep the deploy command
+   `npx wrangler deploy`. Everything else is already in `wrangler.jsonc`.
+3. Deploy. Wrangler creates the route `preview.lmytime.com/zion*` on the
+   `lmytime.com` zone from the config — no dashboard route to add by hand.
+
+Two things that will bite if they are wrong. `preview.lmytime.com` needs a
+**proxied** DNS record on Cloudflare (orange cloud) or the route never sees the
+request; the record may point at a dead origin, since the Worker answers
+`/zion*` before the origin is consulted. And the account running the deploy
+must hold the `lmytime.com` zone, or the route is rejected.
+
+Locally:
 
 ```bash
-ssh-keygen -t ed25519 -f zion-deploy -C "github-actions zion" -N ""
+npx wrangler dev          # the real Worker, at localhost:8787/zion/
+python3 serve.py          # or just the static files, no Cloudflare involved
 ```
 
-Two things worth knowing before the first run. The sync uses `--delete`, so
-anything in `DEPLOY_PATH` that is not in `app/` is removed — that is what stops
-a renamed ion lingering on the server, but it means the directory must hold
-this site and nothing else. And without `DEPLOY_KNOWN_HOSTS` the workflow has
-to accept whatever host key it is offered on the first connection, which gives
-up exactly the protection host-key checking exists for; it warns when that
-happens.
+`app/_headers` sets the caching. Nothing is content-hashed — a rebuild reuses
+every filename — so nothing may be cached immutably: the shell revalidates on
+every load, code lasts ten minutes, and the atomic data an hour, which is where
+a long cache actually pays given five megabytes of it are prefetched on first
+load. Cloudflare compresses everything on the way out, which is what makes that
+payload reasonable.
 
-## Rebuilding the data
+## Rebuilding the data## Rebuilding the data
 
 ```bash
 python3 build/build_data.py            # all ions
@@ -336,9 +346,10 @@ app/                 everything that gets published — deploy this folder
   data/              one JSON per ion, plus index.json
                      (~3 MB, loaded one ion at a time)
 build/               ions.py, build_data.py, validate.py, cache/
+worker/index.js      strips the /zion prefix; the only server-side code
+wrangler.jsonc       Cloudflare deployment: assets, route, no build step
 reference/           NSRDS-NBS 23 (Moore & Merrill 1968)
 serve.py             development server; serves app/ and sends no-store
-.github/workflows/   deploy.yml, rsyncs app/ to the server
 ```
 
 Nothing outside `app/` is needed at runtime: `build/` regenerates the data,
